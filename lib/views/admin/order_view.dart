@@ -6,6 +6,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/utils/formatter.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class _OrderItem {
   const _OrderItem({
@@ -81,7 +82,9 @@ class _OrderViewState extends State<OrderView> {
     final katalog = Formatter.map(detail['katalog']);
     final user = Formatter.map(row['user']);
     final mulai = DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '');
-    final kembali = DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '');
+    final kembali = DateTime.tryParse(
+      detail['tanggal_kembali']?.toString() ?? '',
+    );
 
     return _OrderItem(
       idOrder: (row['id_order'] as num?)?.toInt() ?? 0,
@@ -128,123 +131,131 @@ class _OrderViewState extends State<OrderView> {
         currentIndex: 1,
         onAddTap: () => showAddOptionsDialog(context),
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
-                  child: Center(
-                    child: Image.asset(
+      body: RentraBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
                       'assets/images/logo.png',
                       width: width * 0.3,
                       fit: BoxFit.contain,
                     ),
-                  ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
+                      ),
+                      child: const Text(
+                        'Admin',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'KONFIRMASI PESANAN',
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'KONFIRMASI PESANAN',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.adminReturn),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4ADE80).withAlpha(40),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFF4ADE80)),
+                        ),
+                        child: const Text(
+                          'Pengembalian',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.3,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      InkWell(
-                        onTap: () =>
-                            Navigator.of(context).pushNamed(AppRoutes.adminReturn),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF4ADE80).withAlpha(40),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFF4ADE80)),
-                          ),
-                          child: const Text(
-                            'Pengembalian',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: _order,
+                  builder: (context, _) {
+                    final items = _orders;
+                    if (_order.isLoading && items.isEmpty) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return items.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Belum ada pesanan masuk',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ListenableBuilder(
-                    listenable: _order,
-                    builder: (context, _) {
-                      final items = _orders;
-                      if (_order.isLoading && items.isEmpty) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      return items.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'Belum ada pesanan masuk',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
+                          )
+                        : ListView.separated(
+                            padding: EdgeInsets.fromLTRB(
+                              sidePadding,
+                              8,
+                              sidePadding,
+                              16,
+                            ),
+                            itemCount: items.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final item = items[index];
+                              return _OrderCard(
+                                item: item,
+                                onConfirm: () => _onConfirm(item),
+                                onProof: () => Navigator.of(context).pushNamed(
+                                  AppRoutes.adminPaymentProof,
+                                  arguments: item.idOrder,
                                 ),
-                              ),
-                            )
-                          : ListView.separated(
-                              padding: EdgeInsets.fromLTRB(
-                                sidePadding,
-                                8,
-                                sidePadding,
-                                16,
-                              ),
-                              itemCount: items.length,
-                              separatorBuilder: (context, index) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final item = items[index];
-                                return _OrderCard(
-                                  item: item,
-                                  onConfirm: () => _onConfirm(item),
-                                  onProof: () => Navigator.of(context).pushNamed(
-                                    AppRoutes.adminPaymentProof,
-                                    arguments: item.idOrder,
-                                  ),
-
-                                );
-                              },
-                            );
-                    },
-                  ),
+                              );
+                            },
+                          );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -261,17 +272,27 @@ class _OrderCard extends StatelessWidget {
   final VoidCallback onConfirm;
   final VoidCallback onProof;
 
+  Color _statusColor() {
+    switch (item.status) {
+      case 'completed':
+        return const Color(0xFF4ADE80);
+      case 'rejected':
+      case 'cancelled':
+        return const Color(0xFFEF4444);
+      case 'ongoing':
+      case 'confirmed':
+        return const Color(0xFF60A5FA);
+      default:
+        return const Color(0xFFFB923C);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final imageWidth = MediaQuery.of(context).size.width * 0.28;
+    final imageWidth = MediaQuery.of(context).size.width * 0.26;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -299,10 +320,15 @@ class _OrderCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
+                _StatusBadge(
+                  label: Formatter.statusOrder(item.status),
+                  color: _statusColor(),
+                ),
+                const SizedBox(height: 6),
                 if (item.status == 'pending')
                   _ActionChip(
                     label: 'Confirm',
-                    color: const Color(0xFF3B82F6),
+                    color: const Color(0xFF4F6FB8),
                     onTap: onConfirm,
                   ),
                 const SizedBox(height: 4),
@@ -310,7 +336,7 @@ class _OrderCard extends StatelessWidget {
                   label: item.buktiPayment == null || item.buktiPayment!.isEmpty
                       ? 'Bukti -'
                       : 'Bukti',
-                  color: const Color(0xFFFACC15),
+                  color: const Color(0xFF60A5FA),
                   onTap: onProof,
                 ),
 
@@ -334,13 +360,20 @@ class _OrderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 _DetailLine(label: 'Kode', value: item.transactionCode),
-                _DetailLine(label: 'Status', value: Formatter.statusOrder(item.status)),
                 _DetailLine(label: 'Nama', value: item.customer),
                 _DetailLine(label: 'No telepon', value: item.phone),
                 _DetailLine(label: 'Tanggal sewa', value: item.startDate),
                 _DetailLine(label: 'Tanggal kembali', value: item.endDate),
-                _DetailLine(label: 'Jumlah mobil', value: '${item.detailCount}'),
+                _DetailLine(
+                  label: 'Jumlah mobil',
+                  value: '${item.detailCount}',
+                ),
                 const SizedBox(height: 6),
+                const Text(
+                  'Harga tidak termasuk BBM',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   item.price,
                   maxLines: 1,
@@ -375,7 +408,38 @@ class _DetailLine extends StatelessWidget {
       style: const TextStyle(
         color: AppColors.textPrimary,
         fontSize: 9,
-        height: 1.5,
+        height: 1.4,
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withAlpha(40),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -409,7 +473,7 @@ class _ActionChip extends StatelessWidget {
           label,
           style: TextStyle(
             color: color,
-            fontSize: 8,
+            fontSize: 10,
             fontWeight: FontWeight.w600,
           ),
         ),

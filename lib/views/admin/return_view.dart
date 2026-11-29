@@ -263,18 +263,40 @@ class _ReturnViewState extends State<ReturnView> {
               children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
-                  child: Center(
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: width * 0.3,
-                      fit: BoxFit.contain,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset(
+                        'assets/images/logo.png',
+                        width: width * 0.3,
+                        fit: BoxFit.contain,
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1D3157),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFF4F6FB8)),
+                        ),
+                        child: const Text(
+                          'Admin',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
                   child: const Text(
-                    'Pengembalian',
+                    'PENGEMBALIAN',
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
@@ -523,6 +545,13 @@ class _ReturnCard extends StatelessWidget {
                       label: 'Denda',
                       value: Formatter.rupiah(item.denda),
                     ),
+                  const Text(
+                    'Harga tidak termasuk BBM',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 8,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     item.price,

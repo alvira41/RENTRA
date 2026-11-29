@@ -6,6 +6,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/utils/formatter.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/rentra_scaffold.dart';
 import 'profile_view.dart';
 
 class _CarItem {
@@ -63,15 +64,17 @@ class _DashboardViewState extends State<DashboardView> {
     final ok = await _katalog.loadKatalog();
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_katalog.errorMessage ?? 'Gagal memuat katalog')),
+        SnackBar(
+          content: Text(_katalog.errorMessage ?? 'Gagal memuat katalog'),
+        ),
       );
     }
   }
 
   void _openProfile() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const ProfileView()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const ProfileView()));
   }
 
   Future<void> _confirmDelete(_CarItem item) async {
@@ -94,10 +97,7 @@ class _DashboardViewState extends State<DashboardView> {
         ),
         content: Text(
           'Data ${item.name} akan dihapus dari katalog.',
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 11,
-          ),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
         ),
         actions: [
           TextButton(
@@ -125,7 +125,9 @@ class _DashboardViewState extends State<DashboardView> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          ok ? 'Mobil dihapus' : _katalog.errorMessage ?? 'Gagal menghapus mobil',
+          ok
+              ? 'Mobil dihapus'
+              : _katalog.errorMessage ?? 'Gagal menghapus mobil',
         ),
       ),
     );
@@ -142,134 +144,121 @@ class _DashboardViewState extends State<DashboardView> {
         currentIndex: 0,
         onAddTap: () => showAddOptionsDialog(context),
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Image.asset(
-                        'assets/images/logo.png',
-                        width: width * 0.3,
-                        fit: BoxFit.contain,
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1D3157),
-                              borderRadius: BorderRadius.circular(20),
-                              border:
-                                  Border.all(color: const Color(0xFF4F6FB8)),
-                            ),
-                            child: const Text(
-                              'Admin',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: _openProfile,
-                            child: Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0x26FFFFFF),
-                                border: Border.all(
-                                    color: const Color(0x80FFFFFF)),
-                              ),
-                              child: const Icon(
-                                Icons.person_outline,
-                                size: 16,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
-                  child: const Text(
-                    'DASHBOARD ADMIN',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+      body: RentraBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: ListenableBuilder(
-                    listenable: _katalog,
-                    builder: (context, _) => _cars.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'Belum ada mobil di katalog',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1D3157),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFF4F6FB8)),
+                          ),
+                          child: const Text(
+                            'Admin',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _openProfile,
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0x26FFFFFF),
+                              border: Border.all(
+                                color: const Color(0x80FFFFFF),
                               ),
                             ),
-                          )
-                        : ListView.separated(
-                            padding: EdgeInsets.fromLTRB(
-                              sidePadding,
-                              8,
-                              sidePadding,
-                              16,
+                            child: const Icon(
+                              Icons.person_outline,
+                              size: 16,
+                              color: AppColors.textPrimary,
                             ),
-                            itemCount: _cars.length,
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final item = _cars[index];
-                              return _CarCard(
-                                item: item,
-                                onEdit: () => Navigator.of(context).pushNamed(
-                                  AppRoutes.adminEditCar,
-                                  arguments: item.id,
-                                ),
-                                onDelete: () => _confirmDelete(item),
-                              );
-                            },
                           ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
+                child: const Text(
+                  'DASHBOARD ADMIN',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
                   ),
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: _katalog,
+                  builder: (context, _) => _cars.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'Belum ada mobil di katalog',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: EdgeInsets.fromLTRB(
+                            sidePadding,
+                            8,
+                            sidePadding,
+                            16,
+                          ),
+                          itemCount: _cars.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, index) {
+                            final item = _cars[index];
+                            return _CarCard(
+                              item: item,
+                              onEdit: () => Navigator.of(context).pushNamed(
+                                AppRoutes.adminEditCar,
+                                arguments: item.id,
+                              ),
+                              onDelete: () => _confirmDelete(item),
+                            );
+                          },
+                        ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -290,13 +279,8 @@ class _CarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageWidth = MediaQuery.of(context).size.width * 0.26;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -329,10 +313,7 @@ class _CarCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _MiniIconButton(
-                      icon: Icons.edit_outlined,
-                      onTap: onEdit,
-                    ),
+                    _MiniIconButton(icon: Icons.edit_outlined, onTap: onEdit),
                     const SizedBox(width: 8),
                     _MiniIconButton(
                       icon: Icons.delete_outline,
@@ -362,6 +343,11 @@ class _CarCard extends StatelessWidget {
                 _DetailLine(label: 'Kategori', value: item.kategori),
                 _DetailLine(label: 'Stok', value: '${item.stok}'),
                 const SizedBox(height: 4),
+                const Text(
+                  'Harga tidak termasuk BBM',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   item.price,
                   maxLines: 1,
@@ -409,8 +395,7 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        available ? const Color(0xFF4ADE80) : const Color(0xFFFB923C);
+    final color = available ? const Color(0xFF4ADE80) : const Color(0xFF60A5FA);
 
     return Container(
       width: double.infinity,
@@ -425,7 +410,7 @@ class _StatusChip extends StatelessWidget {
         available ? 'Tersedia' : 'Disewa',
         style: TextStyle(
           color: color,
-          fontSize: 8,
+          fontSize: 10,
           fontWeight: FontWeight.w600,
         ),
       ),

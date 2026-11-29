@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../controllers/order_controller.dart';
 import '../../core/constants/app_colors.dart';
@@ -76,7 +77,8 @@ class _StatusRentalViewState extends State<StatusRentalView> {
       }
     }
 
-    final harga = (katalog?['price'] as num?)?.toInt() ??
+    final harga =
+        (katalog?['price'] as num?)?.toInt() ??
         (row['total_price'] as num?)?.toInt() ??
         0;
 
@@ -88,9 +90,9 @@ class _StatusRentalViewState extends State<StatusRentalView> {
         nama: katalog?['nama_mobil']?.toString() ?? '-',
         merk: katalog?['merk']?.toString() ?? '',
         nopol: katalog?['nopol']?.toString() ?? '',
-        spesifikasi: (katalog?['spesifikasi'] ??
-                katalog?['category']?['nama'])
-            ?.toString() ??
+        spesifikasi:
+            (katalog?['spesifikasi'] ?? katalog?['category']?['nama'])
+                ?.toString() ??
             '',
         kapasitas: katalog?['kapasitas']?.toString() ?? '',
         bbm: katalog?['bbm']?.toString() ?? '',
@@ -99,9 +101,11 @@ class _StatusRentalViewState extends State<StatusRentalView> {
         status: Formatter.statusOrder(status),
       ),
       image: katalog?['image']?.toString() ?? '',
-      ambil: DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '') ??
+      ambil:
+          DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '') ??
           DateTime.now(),
-      kembali: DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '') ??
+      kembali:
+          DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '') ??
           DateTime.now(),
       status: status,
       buktiPayment: path == null || path.isEmpty ? null : path,
@@ -156,7 +160,6 @@ class _StatusRentalViewState extends State<StatusRentalView> {
       title: 'STATUS RENTAL',
       navIndex: 1,
       centerTitle: false,
-      showBadge: false,
       child: ListenableBuilder(
         listenable: _order,
         builder: (context, _) {
@@ -168,7 +171,10 @@ class _StatusRentalViewState extends State<StatusRentalView> {
               ? const Center(
                   child: Text(
                     'Belum ada rental',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 )
               : ListView.separated(
@@ -201,15 +207,23 @@ class _Kotak extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: warna == null ? const Color(0x26FFFFFF) : warna!.withAlpha(36),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: warna ?? const Color(0x40FFFFFF)),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: warna == null
+                ? const Color(0x26FFFFFF)
+                : warna!.withAlpha(36),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: warna ?? const Color(0x40FFFFFF)),
+          ),
+          child: child,
+        ),
       ),
-      child: child,
     );
   }
 }
@@ -238,18 +252,16 @@ class _RentalItem extends StatelessWidget {
 
   Color get _warnaStatus {
     switch (rental.status) {
-      case 'confirmed':
-      case 'ongoing':
-        return const Color(0xFF4ADE80);
       case 'completed':
-        return const Color(0xFFE5E7EB);
+        return const Color(0xFF4ADE80);
       case 'rejected':
       case 'cancelled':
         return const Color(0xFFEF4444);
-      case 'pending':
-        return const Color(0xFFFB923C);
+      case 'confirmed':
+      case 'ongoing':
+        return const Color(0xFF60A5FA);
       default:
-        return const Color(0xFF9CA3AF);
+        return const Color(0xFFFB923C);
     }
   }
 
@@ -269,31 +281,28 @@ class _RentalItem extends StatelessWidget {
   }
 
   Widget _tanggal(String label, DateTime d) => Expanded(
-        child: Column(
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              tanggalPendek(d),
-              style: const TextStyle(color: AppColors.textPrimary, fontSize: 10),
-            ),
-            Text(
-              jamWib(d),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
-              ),
-            ),
-          ],
+    child: Column(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      );
+        const SizedBox(height: 2),
+        Text(
+          tanggalPendek(d),
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 10),
+        ),
+        Text(
+          jamWib(d),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+        ),
+      ],
+    ),
+  );
 
   String get _judulWaktu {
     switch (rental.status) {
@@ -335,7 +344,7 @@ class _RentalItem extends StatelessWidget {
             _labelStatus,
             style: TextStyle(
               color: _warnaStatus,
-              fontSize: 8,
+              fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -347,24 +356,26 @@ class _RentalItem extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: SizedBox(
-                      width: 84,
-                      height: 58,
-                      child: rental.image.isEmpty
-                          ? Image.asset(
-                              'assets/images/car1.png',
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Container(color: const Color(0xFF1F2937)),
-                            )
-                          : Image.network(
-                              rental.image,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Container(color: const Color(0xFF1F2937)),
-                            ),
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.26,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: AspectRatio(
+                        aspectRatio: 1.5,
+                        child: rental.image.isEmpty
+                            ? Image.asset(
+                                'assets/images/car1.png',
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(color: const Color(0xFF1F2937)),
+                              )
+                            : Image.network(
+                                rental.image,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(color: const Color(0xFF1F2937)),
+                              ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -418,7 +429,8 @@ class _RentalItem extends StatelessWidget {
                     ? Icons.cancel_outlined
                     : Icons.schedule,
                 size: 18,
-                color: rental.status == 'rejected' || rental.status == 'cancelled'
+                color:
+                    rental.status == 'rejected' || rental.status == 'cancelled'
                     ? const Color(0xFFEF4444)
                     : AppColors.textPrimary,
               ),

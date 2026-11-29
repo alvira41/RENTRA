@@ -22,13 +22,8 @@ class MitraCarFormView extends StatefulWidget {
 class _MitraCarFormViewState extends State<MitraCarFormView> {
   final _formKey = GlobalKey<FormState>();
   late final KatalogController _katalog;
-  late final TextEditingController _merk;
   late final TextEditingController _nama;
-  late final TextEditingController _nopol;
-  late final TextEditingController _kapasitas;
-  late final TextEditingController _bbm;
-  late final TextEditingController _harga;
-  late final TextEditingController _deskripsi;
+  late final TextEditingController _stok;
 
   String? _idKategori;
   UploadFile? _foto;
@@ -40,31 +35,16 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
     super.initState();
     _katalog = AppControllers.of(context).katalog;
     final m = widget.mobil;
-    String teks(List<String> keys) {
-      for (final key in keys) {
-        final value = m?[key];
-        if (value == null) continue;
-        final s = value.toString().trim();
-        if (s.isNotEmpty && s != '-') return s;
-      }
-      return '';
-    }
-
-    _merk = TextEditingController(text: teks(const ['merk', 'merk_mobil']));
     _nama = TextEditingController(text: m?['nama_mobil_mitra']?.toString() ?? '');
-    _nopol = TextEditingController(text: teks(const ['nopol', 'no_polisi']));
-    _kapasitas = TextEditingController(
-        text: teks(const ['kapasitas', 'kapasitas_penumpang']));
-    _bbm = TextEditingController(text: teks(const ['bbm', 'jenis_bbm']));
-    _harga = TextEditingController(text: teks(const ['price', 'harga']));
-    _deskripsi = TextEditingController(text: teks(const ['deskripsi', 'keterangan']));
+    final stok = m?['total_stock_mitra'];
+    _stok = TextEditingController(text: stok == null ? '1' : stok.toString());
     _idKategori = (m?['id_category_mitra'] as num?)?.toInt().toString();
     _muatKategori();
   }
 
   @override
   void dispose() {
-    for (final c in [_merk, _nama, _nopol, _kapasitas, _bbm, _harga, _deskripsi]) {
+    for (final c in [_nama, _stok]) {
       c.dispose();
     }
     super.dispose();
@@ -109,6 +89,11 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
       _pesan('Pilih tipe transmisi terlebih dahulu');
       return;
     }
+    final stok = int.tryParse(_stok.text.trim());
+    if (stok == null || stok < 0) {
+      _pesan('Stok tidak boleh negatif');
+      return;
+    }
 
     setState(() => _loading = true);
     final bool ok;
@@ -116,13 +101,14 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
       ok = await _katalog.updateKatalogMitra(
         (widget.mobil!['id_mobil_mitra'] as num).toInt(),
         namaMobilMitra: _nama.text.trim(),
+        totalStockMitra: stok,
         idCategoryMitra: kategori,
         fotoBaru: _foto,
       );
     } else {
       ok = await _katalog.addKatalogMitra(
         namaMobilMitra: _nama.text.trim(),
-        totalStockMitra: 1,
+        totalStockMitra: stok,
         idCategoryMitra: kategori,
         foto: _foto,
       );
@@ -306,13 +292,9 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
                           ),
                         ),
                       ),
-                      _label('Informasi Umum'),
-                      _field('Merk Mobil', _merk),
-                      const SizedBox(height: 6),
+                      _label('Informasi Mobil'),
                       _field('Nama Mobil', _nama, wajib: true),
-                      const SizedBox(height: 6),
-                      _field('Nomor Polisi', _nopol),
-                      _label('Spesifikasi'),
+                      const SizedBox(height: 10),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -327,28 +309,13 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _field(
-                              'Kapasitas Penumpang',
-                              _kapasitas,
-                              type: TextInputType.number,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(child: _field('Jenis Bahan Bakar', _bbm)),
-                        ],
-                      ),
-                      _label('Harga'),
                       _field(
-                        'Harga Sewa / Hari',
-                        _harga,
+                        'Total Stok',
+                        _stok,
                         type: TextInputType.number,
                         formatters: [FilteringTextInputFormatter.digitsOnly],
+                        wajib: true,
                       ),
-                      _label('Deskripsi'),
-                      _field('Deskripsi Tambahan', _deskripsi, lines: 4),
                     ],
                   ),
                 ),

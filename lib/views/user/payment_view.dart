@@ -45,25 +45,65 @@ class _PaymentViewState extends State<PaymentView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  'assets/images/logo.png',
-                  width: width * 0.3,
-                  fit: BoxFit.contain,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
+                      ),
+                      child: const Text(
+                        'User',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.maybePop(context),
+                      child: const Padding(
+                        padding: EdgeInsets.only(right: 10),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.textPrimary,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      'PAYMENT',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        const SizedBox(height: 24),
-                        const Text(
-                          'PAYMENT',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
                         const SizedBox(height: 16),
                         Container(
                           padding: const EdgeInsets.all(10),
@@ -81,15 +121,18 @@ class _PaymentViewState extends State<PaymentView> {
                         const Text(
                           'Scan QR Code untuk melakukan pembayaran',
                           style: TextStyle(
-                              color: AppColors.textSecondary, fontSize: 9),
+                            color: AppColors.textSecondary,
+                            fontSize: 9,
+                          ),
                         ),
                         const SizedBox(height: 28),
                         const Text(
                           'Upload Bukti Pembayaran',
                           style: TextStyle(
                             color: AppColors.textPrimary,
-                            fontSize: 16,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -123,8 +166,9 @@ class _PaymentViewState extends State<PaymentView> {
                                 Text(
                                   _bukti?.name ?? 'Klik untuk unggah foto',
                                   style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 10),
+                                    color: AppColors.textPrimary,
+                                    fontSize: 10,
+                                  ),
                                 ),
                                 if (_bukti != null)
                                   const Padding(
@@ -132,8 +176,9 @@ class _PaymentViewState extends State<PaymentView> {
                                     child: Text(
                                       'Ketuk untuk mengganti',
                                       style: TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 8),
+                                        color: AppColors.textSecondary,
+                                        fontSize: 8,
+                                      ),
                                     ),
                                   ),
                               ],
@@ -188,13 +233,17 @@ class _QrPainter extends CustomPainter {
 
     void kotak(int ox, int oy) {
       canvas.drawRect(
-          Rect.fromLTWH(ox * cell, oy * cell, 7 * cell, 7 * cell), hitam);
+        Rect.fromLTWH(ox * cell, oy * cell, 7 * cell, 7 * cell),
+        hitam,
+      );
       canvas.drawRect(
-          Rect.fromLTWH((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell),
-          putih);
+        Rect.fromLTWH((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell),
+        putih,
+      );
       canvas.drawRect(
-          Rect.fromLTWH((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell),
-          hitam);
+        Rect.fromLTWH((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell),
+        hitam,
+      );
     }
 
     kotak(0, 0);

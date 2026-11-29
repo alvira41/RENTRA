@@ -3,6 +3,7 @@ import '../../controllers/order_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
 import '../../core/utils/formatter.dart';
+import '../widgets/rentra_scaffold.dart';
 import '../widgets/user_page.dart';
 import 'checkout_view.dart';
 
@@ -91,9 +92,11 @@ class _RiwayatViewState extends State<RiwayatView> {
       status: row['status']?.toString() ?? '-',
       nama: katalog?['nama_mobil']?.toString() ?? '-',
       image: katalog?['image']?.toString() ?? '',
-      mulai: DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '') ??
+      mulai:
+          DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '') ??
           DateTime.now(),
-      selesai: DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '') ??
+      selesai:
+          DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '') ??
           DateTime.now(),
       totalPrice: (row['total_price'] as num?) ?? 0,
       detailCount: details.length,
@@ -118,7 +121,10 @@ class _RiwayatViewState extends State<RiwayatView> {
               ? const Center(
                   child: Text(
                     'Belum ada riwayat sewa',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
                   ),
                 )
               : ListView.separated(
@@ -143,7 +149,12 @@ class _RiwayatCard extends StatelessWidget {
       ? const Color(0xFF4ADE80)
       : const Color(0xFFEF4444);
 
-  Widget _barisHarga(String label, String nilai, {Color? warna, bool tebal = false}) {
+  Widget _barisHarga(
+    String label,
+    String nilai, {
+    Color? warna,
+    bool tebal = false,
+  }) {
     final gaya = TextStyle(
       color: warna ?? AppColors.textPrimary,
       fontSize: 11,
@@ -151,7 +162,10 @@ class _RiwayatCard extends StatelessWidget {
     );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label, style: gaya), Text(nilai, style: gaya)],
+      children: [
+        Text(label, style: gaya),
+        Text(nilai, style: gaya),
+      ],
     );
   }
 
@@ -161,20 +175,18 @@ class _RiwayatCard extends StatelessWidget {
     final rentang =
         '${tanggalPendek(data.mulai).substring(0, 6)} - ${tanggalPendek(data.selesai)}';
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
+    return GlassCard(
+      padding: const EdgeInsets.all(10),
       child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
                 decoration: BoxDecoration(
                   color: _warna.withAlpha(36),
                   borderRadius: BorderRadius.circular(10),
@@ -184,7 +196,7 @@ class _RiwayatCard extends StatelessWidget {
                   Formatter.statusOrder(data.status),
                   style: TextStyle(
                     color: _warna,
-                    fontSize: 8,
+                    fontSize: 10,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -202,24 +214,26 @@ class _RiwayatCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 84,
-                  height: 58,
-                  child: data.image.isEmpty
-                      ? Image.asset(
-                          'assets/images/car1.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(color: const Color(0xFF1F2937)),
-                        )
-                      : Image.network(
-                          data.image,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(color: const Color(0xFF1F2937)),
-                        ),
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.26,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: AspectRatio(
+                    aspectRatio: 1.5,
+                    child: data.image.isEmpty
+                        ? Image.asset(
+                            'assets/images/car1.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(color: const Color(0xFF1F2937)),
+                          )
+                        : Image.network(
+                            data.image,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(color: const Color(0xFF1F2937)),
+                          ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -262,6 +276,11 @@ class _RiwayatCard extends StatelessWidget {
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Divider(color: Color(0x40FFFFFF), height: 1),
             ),
+            const Text(
+              'Harga tidak termasuk BBM',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
+            ),
+            const SizedBox(height: 2),
             _barisHarga('Total Sewa', Formatter.rupiah(data.totalPrice)),
             const SizedBox(height: 4),
             if (data.denda > 0) ...[
@@ -272,7 +291,11 @@ class _RiwayatCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
             ],
-            _barisHarga('Total Bayar', Formatter.rupiah(data.total), tebal: true),
+            _barisHarga(
+              'Total Bayar',
+              Formatter.rupiah(data.total),
+              tebal: true,
+            ),
           ],
         ],
       ),

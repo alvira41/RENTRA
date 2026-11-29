@@ -1,33 +1,56 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/routes/app_routes.dart';
+import '../widgets/rentra_logo.dart';
 
-class LandingView extends StatelessWidget {
+class LandingView extends StatefulWidget {
   const LandingView({super.key});
 
-  /// logo.png berukuran 500x500, tapi isinya hanya di Y 212..288.
-  /// Padding transparan bawah (211px) bikin tagline ikut turun jika
-  /// gambar dirender apa adanya. Potong saat render saja.
-  Widget _logoTanpaPadding(double lebar) {
-    const asli = 500.0;
-    const atas = 212.0;
-    const tinggiIsi = 76.0;
-    final skala = lebar / asli;
+  @override
+  State<LandingView> createState() => _LandingViewState();
+}
 
-    return SizedBox(
-      width: lebar,
-      height: tinggiIsi * skala,
-      child: ClipRect(
-        child: Transform.translate(
-          offset: Offset(0, -atas * skala),
-          child: Image.asset(
-            'assets/images/logo.png',
-            width: lebar,
-            fit: BoxFit.contain,
-          ),
-        ),
-      ),
+class _LandingViewState extends State<LandingView>
+    with TickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _morph;
+  late final Animation<double> _keluar;
+  bool _berjalan = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
     );
+    _morph = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.22, curve: Curves.easeOut),
+    );
+    _keluar = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.18, 1.0, curve: Curves.easeInCubic),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _drive() {
+    if (_berjalan) return;
+    setState(() => _berjalan = true);
+    _controller.forward(from: 0).then((_) {
+      if (!mounted) return;
+      Navigator.of(context).pushNamed(AppRoutes.login).then((_) {
+        if (!mounted) return;
+        _controller.reset();
+        setState(() => _berjalan = false);
+      });
+    });
   }
 
   @override
@@ -68,7 +91,7 @@ class LandingView extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(height: size.height * 0.08),
-                _logoTanpaPadding(size.width * 0.6),
+                RentraLogo(width: size.width * 0.6),
                 const SizedBox(height: 4),
                 const Text(
                   'DRIVE YOUR JOURNEY',
@@ -78,33 +101,58 @@ class LandingView extends StatelessWidget {
                     letterSpacing: 3,
                   ),
                 ),
-                SizedBox(height: size.height * 0.08),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: EdgeInsets.only(left: size.width * 0.12),
-                    child: SizedBox(
-                      height: 38,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(AppRoutes.login);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.textPrimary,
-                          foregroundColor: AppColors.buttonText,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                const Spacer(),
+                Center(
+                  child: SizedBox(
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: _drive,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.textPrimary,
+                        foregroundColor: AppColors.buttonText,
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            "Let's Drive",
+                            style: TextStyle(fontSize: 14),
                           ),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("Let's Drive"),
-                            SizedBox(width: 10),
-                            Icon(Icons.arrow_forward, size: 16),
-                          ],
-                        ),
+                          const SizedBox(width: 10),
+                          AnimatedBuilder(
+                            animation: _controller,
+                            builder: (context, _) => SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Opacity(
+                                    opacity: 1 - _morph.value,
+                                    child: const Icon(
+                                      Icons.arrow_forward,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  Opacity(
+                                    opacity: _morph.value,
+                                    child: Transform.scale(
+                                      scale: 0.8 + 0.2 * _morph.value,
+                                      child: const Icon(
+                                        Icons.directions_car,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -112,13 +160,19 @@ class LandingView extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: Alignment.bottomRight,
-                    child: Transform.translate(
-                      offset: const Offset(24, 0),
-                      child: Image.asset(
-                        'assets/images/car1.png',
-                        width: size.width * 0.85,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.bottomRight,
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) => Transform.translate(
+                        offset: Offset(
+                          24 - _keluar.value * size.width * 1.3,
+                          0,
+                        ),
+                        child: Image.asset(
+                          'assets/images/car1.png',
+                          width: size.width * 0.85,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomRight,
+                        ),
                       ),
                     ),
                   ),

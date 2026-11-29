@@ -8,6 +8,7 @@ import '../../core/utils/image_picker_helper.dart';
 import '../../core/routes/app_routes.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class CarFormView extends StatefulWidget {
   const CarFormView({super.key, this.isEdit = false, this.idMobil});
@@ -52,9 +53,11 @@ class _CarFormViewState extends State<CarFormView> {
     if (!categoriesLoaded) {
       _showMessage(_katalog.errorMessage ?? 'Gagal memuat kategori');
     } else if (dariTombol) {
-      _showMessage(_katalog.categories.isEmpty
-          ? 'Tidak ada kategori di tabel category'
-          : '${_katalog.categories.length} kategori berhasil dimuat');
+      _showMessage(
+        _katalog.categories.isEmpty
+            ? 'Tidak ada kategori di tabel category'
+            : '${_katalog.categories.length} kategori berhasil dimuat',
+      );
     }
     if (widget.isEdit && widget.idMobil != null) {
       final mobil = await _katalog.getKatalogById(widget.idMobil!);
@@ -83,9 +86,9 @@ class _CarFormViewState extends State<CarFormView> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _onSave() async {
@@ -96,7 +99,11 @@ class _CarFormViewState extends State<CarFormView> {
     final stok = int.tryParse(_stokController.text.trim());
     final kategori = int.tryParse(_idKategori ?? '');
 
-    if (nama.isEmpty || harga == null || harga <= 0 || stok == null || stok < 0) {
+    if (nama.isEmpty ||
+        harga == null ||
+        harga <= 0 ||
+        stok == null ||
+        stok < 0) {
       _showMessage('Lengkapi data mobil terlebih dahulu');
       return;
     }
@@ -135,10 +142,9 @@ class _CarFormViewState extends State<CarFormView> {
     _showMessage(
       widget.isEdit ? 'Data mobil diperbarui' : 'Mobil berhasil ditambahkan',
     );
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.adminDashboard,
-      (route) => false,
-    );
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.adminDashboard, (route) => false);
   }
 
   Future<void> _pilihFoto() async {
@@ -150,7 +156,7 @@ class _CarFormViewState extends State<CarFormView> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final sidePadding = width * 0.07;
+    final sidePadding = width * 0.06;
     final uploadWidth = width * 0.42;
     final kategoriRows = _katalog.categories
         .where((k) => _categoryIdOf(k['id_category']) != null)
@@ -162,149 +168,166 @@ class _CarFormViewState extends State<CarFormView> {
         currentIndex: widget.isEdit ? -1 : 2,
         onAddTap: () => showAddOptionsDialog(context),
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(sidePadding, 20, sidePadding, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.isEdit ? 'Edit Data Mobil' : 'TAMBAH MOBIL BARU',
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+      body: RentraBackground(
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  const _SectionTitle('Unggah Foto Mobil'),
-                  const SizedBox(height: 6),
-                  GestureDetector(
-                    onTap: _pilihFoto,
-                    child: Container(
-                      width: uploadWidth,
-                      height: uploadWidth * 0.7,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0x66FFFFFF)),
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.add_photo_alternate_outlined,
-                            size: 28,
+                      child: const Text(
+                        'Admin',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  widget.isEdit ? 'Edit Data Mobil' : 'TAMBAH MOBIL BARU',
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const _SectionTitle('Unggah Foto Mobil'),
+                const SizedBox(height: 6),
+                GestureDetector(
+                  onTap: _pilihFoto,
+                  child: Container(
+                    width: uploadWidth,
+                    height: uploadWidth * 0.7,
+                    decoration: BoxDecoration(
+                      color: const Color(0x14FFFFFF),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0x66FFFFFF)),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 28,
+                          color: AppColors.textPrimary,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          _foto?.name ?? 'Klik untuk\nunggah foto',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
                             color: AppColors.textPrimary,
+                            fontSize: 8,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _foto?.name ?? 'Klik untuk\nunggah foto',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 8,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const _SectionTitle('Informasi Mobil'),
-                  const SizedBox(height: 8),
-                  _LabeledField(
-                    label: 'Nama Mobil',
-                    child: _FormInput(controller: _namaController),
-                  ),
-                  const SizedBox(height: 12),
-                  _LabeledField(
-                    label: 'Kategori',
-                    child: _DropdownBox(
-                      value: _idKategori,
-                      items: [
-                        for (final k in kategoriRows)
-                          _categoryIdOf(k['id_category'])!,
+                        ),
                       ],
-                      labels: {
-                        for (final k in kategoriRows)
-                          _categoryIdOf(k['id_category'])!:
-                              k['nama']?.toString() ?? '-',
-                      },
-                      onChanged: (v) => setState(() => _idKategori = v),
-                      onRefresh: () => _muat(dariTombol: true),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  const _SectionTitle('Harga dan Stok'),
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _LabeledField(
-                          label: 'Harga Sewa / Hari',
-                          child: _FormInput(
-                            controller: _priceController,
-                            keyboardType: TextInputType.number,
-                            formatters: [FilteringTextInputFormatter.digitsOnly],
-                            prefixText: 'Rp ',
-                          ),
+                ),
+                const SizedBox(height: 18),
+                const _SectionTitle('Informasi Mobil'),
+                const SizedBox(height: 8),
+                _LabeledField(
+                  label: 'Nama Mobil',
+                  child: _FormInput(controller: _namaController),
+                ),
+                const SizedBox(height: 12),
+                _LabeledField(
+                  label: 'Kategori',
+                  child: _DropdownBox(
+                    value: _idKategori,
+                    items: [
+                      for (final k in kategoriRows)
+                        _categoryIdOf(k['id_category'])!,
+                    ],
+                    labels: {
+                      for (final k in kategoriRows)
+                        _categoryIdOf(k['id_category'])!:
+                            k['nama']?.toString() ?? '-',
+                    },
+                    onChanged: (v) => setState(() => _idKategori = v),
+                    onRefresh: () => _muat(dariTombol: true),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const _SectionTitle('Harga dan Stok'),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _LabeledField(
+                        label: 'Harga Sewa / Hari',
+                        child: _FormInput(
+                          controller: _priceController,
+                          keyboardType: TextInputType.number,
+                          formatters: [FilteringTextInputFormatter.digitsOnly],
+                          prefixText: 'Rp ',
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _LabeledField(
-                          label: 'Total Stok',
-                          child: _FormInput(
-                            controller: _stokController,
-                            keyboardType: TextInputType.number,
-                            formatters: [FilteringTextInputFormatter.digitsOnly],
-                          ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _LabeledField(
+                        label: 'Total Stok',
+                        child: _FormInput(
+                          controller: _stokController,
+                          keyboardType: TextInputType.number,
+                          formatters: [FilteringTextInputFormatter.digitsOnly],
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _PillButton(
-                        label: 'Cancel',
-                        fill: const Color(0x33EF4444),
-                        border: const Color(0xFFEF4444),
-                        textColor: const Color(0xFFEF4444),
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                      _PillButton(
-                        label: _loading ? 'Menyimpan...' : 'Save',
-                        fill: const Color(0x333B82F6),
-                        border: const Color(0xFF3B82F6),
-                        textColor: const Color(0xFF60A5FA),
-                        onTap: _loading ? null : _onSave,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _PillButton(
+                      label: 'Cancel',
+                      fill: const Color(0x33EF4444),
+                      border: const Color(0xFFEF4444),
+                      textColor: const Color(0xFFEF4444),
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                    _PillButton(
+                      label: _loading ? 'Menyimpan...' : 'Save',
+                      fill: const Color(0x334F6FB8),
+                      border: const Color(0xFF4F6FB8),
+                      textColor: const Color(0xFF4F6FB8),
+                      onTap: _loading ? null : _onSave,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -337,10 +360,7 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 9,
-      ),
+      style: const TextStyle(color: AppColors.textPrimary, fontSize: 9),
     );
   }
 }
@@ -355,11 +375,7 @@ class _LabeledField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _FieldLabel(label),
-        const SizedBox(height: 4),
-        child,
-      ],
+      children: [_FieldLabel(label), const SizedBox(height: 4), child],
     );
   }
 }

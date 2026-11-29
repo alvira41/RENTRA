@@ -34,41 +34,40 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
   }
 
   Widget _info(IconData icon, String label, Widget nilai) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            Icon(icon, size: 14, color: AppColors.textPrimary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                    color: AppColors.textPrimary, fontSize: 10),
-              ),
-            ),
-            nilai,
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        Icon(icon, size: 14, color: AppColors.textPrimary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 10),
+          ),
         ),
-      );
+        nilai,
+      ],
+    ),
+  );
 
   Widget _teks(String t) => Text(
-        t,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
-      );
+    t,
+    style: const TextStyle(
+      color: AppColors.textPrimary,
+      fontSize: 10,
+      fontWeight: FontWeight.w600,
+    ),
+  );
 
   Widget _garisSkeleton(double lebar) => Container(
-        width: lebar,
-        height: 5,
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        decoration: BoxDecoration(
-          color: const Color(0xFFD1D5DB),
-          borderRadius: BorderRadius.circular(3),
-        ),
-      );
+    width: lebar,
+    height: 5,
+    margin: const EdgeInsets.symmetric(vertical: 3),
+    decoration: BoxDecoration(
+      color: const Color(0xFFD1D5DB),
+      borderRadius: BorderRadius.circular(3),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -87,16 +86,50 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Image.asset(
-                    'assets/images/logo.png',
-                    width: width * 0.3,
-                    fit: BoxFit.contain,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset(
+                        'assets/images/logo.png',
+                        width: width * 0.3,
+                        fit: BoxFit.contain,
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1D3157),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFF4F6FB8)),
+                        ),
+                        child: const Text(
+                          'User',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Pembayaran Berhasil',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
                         children: [
-                          const SizedBox(height: 24),
                           Container(
                             width: 96,
                             height: 96,
@@ -104,32 +137,30 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                               shape: BoxShape.circle,
                               color: Color(0xFF4ADE80),
                             ),
-                            child: const Icon(Icons.check_rounded,
-                                size: 64, color: Colors.white),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              size: 64,
+                              color: Colors.white,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           const Text(
-                            'Pembayaran Berhasil',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          const Text(
                             'Terima kasih, pembayaran telah diterima',
                             style: TextStyle(
-                                color: AppColors.textSecondary, fontSize: 9),
+                              color: AppColors.textSecondary,
+                              fontSize: 9,
+                            ),
                           ),
                           const SizedBox(height: 18),
                           GlassCard(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
+                            padding: const EdgeInsets.all(10),
                             child: Row(
                               children: [
-                                const Icon(Icons.account_balance_wallet_outlined,
-                                    size: 20, color: AppColors.textPrimary),
+                                const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                  size: 20,
+                                  color: AppColors.textPrimary,
+                                ),
                                 const SizedBox(width: 10),
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,15 +169,17 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                                       'Total Pembayaran',
                                       style: TextStyle(
                                         color: AppColors.textPrimary,
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.3,
                                       ),
                                     ),
                                     Text(
                                       rupiah(p.total),
                                       style: const TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: 10),
+                                        color: AppColors.textPrimary,
+                                        fontSize: 10,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -155,8 +188,7 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                           ),
                           const SizedBox(height: 12),
                           GlassCard(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 6),
+                            padding: const EdgeInsets.all(10),
                             child: Column(
                               children: [
                                 _info(
@@ -164,40 +196,51 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                                   'Status',
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 2),
+                                      horizontal: 10,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF4ADE80)
-                                          .withAlpha(40),
+                                      color: const Color(
+                                        0xFF4ADE80,
+                                      ).withAlpha(40),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                          color: const Color(0xFF4ADE80)),
+                                        color: const Color(0xFF4ADE80),
+                                      ),
                                     ),
                                     child: const Text(
                                       'Berhasil',
                                       style: TextStyle(
                                         color: Color(0xFF4ADE80),
-                                        fontSize: 8,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                 ),
-                                _info(Icons.credit_card_outlined,
-                                    'Metode Pembayaran', _teks('Transfer Bank')),
+                                _info(
+                                  Icons.credit_card_outlined,
+                                  'Metode Pembayaran',
+                                  _teks('Transfer Bank'),
+                                ),
                                 _info(
                                   Icons.event_note_outlined,
                                   'Tanggal Dan Waktu',
                                   _teks(
-                                      '${tanggalPanjang(_waktu)}, ${jamWib(_waktu)}'),
+                                    '${tanggalPanjang(_waktu)}, ${jamWib(_waktu)}',
+                                  ),
                                 ),
-                                _info(Icons.receipt_long_outlined, 'ID Order',
-                                    _teks(_idOrder)),
+                                _info(
+                                  Icons.receipt_long_outlined,
+                                  'ID Order',
+                                  _teks(_idOrder),
+                                ),
                               ],
                             ),
                           ),
                           const SizedBox(height: 12),
                           GlassCard(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(10),
                             child: Container(
                               width: width * 0.5,
                               padding: const EdgeInsets.all(12),
@@ -207,8 +250,11 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                               ),
                               child: Column(
                                 children: [
-                                  const Icon(Icons.check_circle,
-                                      color: Color(0xFF4ADE80), size: 30),
+                                  const Icon(
+                                    Icons.check_circle,
+                                    color: Color(0xFF4ADE80),
+                                    size: 30,
+                                  ),
                                   const SizedBox(height: 4),
                                   const Text(
                                     'Transfer Berhasil',
@@ -221,8 +267,9 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                                   Text(
                                     rupiah(p.total),
                                     style: const TextStyle(
-                                        color: Color(0xFF374151),
-                                        fontSize: 9),
+                                      color: Color(0xFF374151),
+                                      fontSize: 9,
+                                    ),
                                   ),
                                   const SizedBox(height: 6),
                                   _garisSkeleton(double.infinity),
@@ -237,7 +284,9 @@ class _PembayaranBerhasilViewState extends State<PembayaranBerhasilView> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Center(child: SmallButton(label: 'Confirm', onTap: _selesai)),
+                  Center(
+                    child: SmallButton(label: 'Confirm', onTap: _selesai),
+                  ),
                 ],
               ),
             ),
