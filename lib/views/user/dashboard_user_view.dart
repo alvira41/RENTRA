@@ -3,6 +3,7 @@ import '../../controllers/katalog_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
 import '../widgets/mitra_mobil_card.dart';
+import '../widgets/rentra_scaffold.dart';
 import '../widgets/user_page.dart';
 import 'checkout_view.dart';
 
@@ -18,13 +19,12 @@ class _DashboardUserViewState extends State<DashboardUserView> {
   String _filter = 'Semua';
 
   List<String> get _filters => [
-        'Semua',
-        for (final k in _katalog.categories) k['nama']?.toString() ?? '-',
-      ];
+    'Semua',
+    for (final k in _katalog.categories) k['nama']?.toString() ?? '-',
+  ];
 
-  List<MitraMobilData> get _mobil => _katalog.katalog
-      .map((row) => MitraMobilData.fromKatalog(row))
-      .toList();
+  List<MitraMobilData> get _mobil =>
+      _katalog.katalog.map((row) => MitraMobilData.fromKatalog(row)).toList();
 
   List<MitraMobilData> get _tampil => _filter == 'Semua'
       ? _mobil
@@ -42,7 +42,9 @@ class _DashboardUserViewState extends State<DashboardUserView> {
     final ok = await _katalog.loadKatalog();
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_katalog.errorMessage ?? 'Gagal memuat katalog')),
+        SnackBar(
+          content: Text(_katalog.errorMessage ?? 'Gagal memuat katalog'),
+        ),
       );
     }
   }
@@ -63,6 +65,7 @@ class _DashboardUserViewState extends State<DashboardUserView> {
         return UserPage(
           title: 'KATALOG MOBIL',
           navIndex: 0,
+          centerTitle: false,
           child: Column(
             children: [
               SingleChildScrollView(
@@ -90,7 +93,7 @@ class _DashboardUserViewState extends State<DashboardUserView> {
                           'Belum ada mobil untuk kategori ini',
                           style: TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 12,
+                            fontSize: 11,
                           ),
                         ),
                       )
@@ -102,8 +105,9 @@ class _DashboardUserViewState extends State<DashboardUserView> {
                           final m = data[index];
                           return _UserCarCard(
                             mobil: m,
-                            onPesan:
-                                m.status == 'Tersedia' ? () => _pesan(m) : null,
+                            onPesan: m.status == 'Tersedia'
+                                ? () => _pesan(m)
+                                : null,
                           );
                         },
                       ),
@@ -162,27 +166,22 @@ class _UserCarCard extends StatelessWidget {
   final VoidCallback? onPesan;
 
   Widget _line(String label, String value) => Text(
-        '$label : $value',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 9,
-          height: 1.4,
-        ),
-      );
+    '$label : $value',
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(
+      color: AppColors.textPrimary,
+      fontSize: 9,
+      height: 1.4,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final imageWidth = MediaQuery.of(context).size.width * 0.26;
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -194,24 +193,24 @@ class _UserCarCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: AspectRatio(
                     aspectRatio: 1.5,
-                      child: (mobil.foto == null || mobil.foto!.isEmpty)
-                          ? Image.asset(
-                              'assets/images/car1.png',
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Container(color: const Color(0xFF1F2937)),
-                            )
-                          : Image.network(
-                              mobil.foto!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  Image.asset(
-                                'assets/images/car1.png',
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(color: const Color(0xFF1F2937)),
-                              ),
-                            ),
+                    child: (mobil.foto == null || mobil.foto!.isEmpty)
+                        ? Image.asset(
+                            'assets/images/car1.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(color: const Color(0xFF1F2937)),
+                          )
+                        : Image.network(
+                            mobil.foto!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Image.asset(
+                                  'assets/images/car1.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(color: const Color(0xFF1F2937)),
+                                ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -224,7 +223,9 @@ class _UserCarCard extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
+                        horizontal: 14,
+                        vertical: 6,
+                      ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: const Color(0xFF4F6FB8).withAlpha(50),
@@ -267,10 +268,7 @@ class _UserCarCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 const Text(
                   'Harga tidak termasuk BBM',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 8,
-                  ),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
                 ),
                 Text(
                   '${rupiah(mobil.harga)} / hari',

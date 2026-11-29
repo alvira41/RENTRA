@@ -9,13 +9,33 @@ import 'payment_view.dart';
 import 'pembayaran_berhasil_view.dart';
 
 const _bulanPendek = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
 ];
 
 const _bulanPanjang = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
 ];
 
 String tanggalPendek(DateTime d) =>
@@ -76,11 +96,12 @@ class _CheckoutViewState extends State<CheckoutView> {
   void initState() {
     super.initState();
     _order = AppControllers.of(context).order;
-    _nama.text = AppControllers.of(context).auth.profile?['nama_user']?.toString() ?? '';
-    _telepon.text = AppControllers.of(context)
-            .auth
-            .profile?['no_telepon_user']
-            ?.toString() ??
+    _nama.text =
+        AppControllers.of(context).auth.profile?['nama_user']?.toString() ?? '';
+    _telepon.text =
+        AppControllers.of(
+          context,
+        ).auth.profile?['no_telepon_user']?.toString() ??
         '';
     _alamat.text =
         AppControllers.of(context).auth.profile?['alamat']?.toString() ?? '';
@@ -124,10 +145,20 @@ class _CheckoutViewState extends State<CheckoutView> {
     setState(() {
       if (ambil) {
         _ambil = DateTime(
-            hasil.year, hasil.month, hasil.day, _ambil.hour, _ambil.minute);
+          hasil.year,
+          hasil.month,
+          hasil.day,
+          _ambil.hour,
+          _ambil.minute,
+        );
       } else {
         _kembali = DateTime(
-            hasil.year, hasil.month, hasil.day, _kembali.hour, _kembali.minute);
+          hasil.year,
+          hasil.month,
+          hasil.day,
+          _kembali.hour,
+          _kembali.minute,
+        );
       }
     });
   }
@@ -142,10 +173,20 @@ class _CheckoutViewState extends State<CheckoutView> {
     setState(() {
       if (ambil) {
         _ambil = DateTime(
-            _ambil.year, _ambil.month, _ambil.day, hasil.hour, hasil.minute);
+          _ambil.year,
+          _ambil.month,
+          _ambil.day,
+          hasil.hour,
+          hasil.minute,
+        );
       } else {
-        _kembali = DateTime(_kembali.year, _kembali.month, _kembali.day,
-            hasil.hour, hasil.minute);
+        _kembali = DateTime(
+          _kembali.year,
+          _kembali.month,
+          _kembali.day,
+          hasil.hour,
+          hasil.minute,
+        );
       }
     });
   }
@@ -175,16 +216,13 @@ class _CheckoutViewState extends State<CheckoutView> {
     }
 
     setState(() => _loading = true);
-    final ok = await _order.createOrder(
-      [
-        {
-          'id_mobil': widget.mobil.id,
-          'tanggal_pinjam': _ambil,
-          'tanggal_kembali': _kembali,
-        },
-      ],
-      bukti: _bukti,
-    );
+    final ok = await _order.createOrder([
+      {
+        'id_mobil': widget.mobil.id,
+        'tanggal_pinjam': _ambil,
+        'tanggal_kembali': _kembali,
+      },
+    ], bukti: _bukti);
     if (!mounted) return;
     setState(() => _loading = false);
 
@@ -205,30 +243,26 @@ class _CheckoutViewState extends State<CheckoutView> {
     );
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => PembayaranBerhasilView(pesanan: data),
-      ),
+      MaterialPageRoute(builder: (_) => PembayaranBerhasilView(pesanan: data)),
     );
   }
 
   InputDecoration _dekor(String hint) {
     const garis = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(6)),
-      borderSide: BorderSide(color: Color(0x80FFFFFF)),
+      borderSide: BorderSide.none,
     );
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      hintStyle: const TextStyle(color: AppColors.buttonText, fontSize: 11),
       isDense: true,
       filled: true,
-      fillColor: const Color(0x26FFFFFF),
+      fillColor: const Color(0xFFD3D6E0),
       errorStyle: const TextStyle(fontSize: 9),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       border: garis,
       enabledBorder: garis,
-      focusedBorder: garis.copyWith(
-        borderSide: const BorderSide(color: Color(0xFFFFFFFF)),
-      ),
+      focusedBorder: garis,
     );
   }
 
@@ -243,43 +277,42 @@ class _CheckoutViewState extends State<CheckoutView> {
       child: TextFormField(
         controller: c,
         keyboardType: type,
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 11),
+        style: const TextStyle(color: AppColors.buttonText, fontSize: 11),
         decoration: _dekor(hint),
-        validator: validator ??
+        validator:
+            validator ??
             (v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
       ),
     );
   }
 
   Widget _judul(String teks) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Text(
-          teks,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
+    child: Text(
+      teks,
+      style: const TextStyle(
+        color: AppColors.textPrimary,
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
+      ),
+    ),
+  );
 
   Widget _kotak(IconData icon, String teks, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0x26FFFFFF),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x40FFFFFF)),
-        ),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 teks,
                 style: const TextStyle(
-                    color: AppColors.textPrimary, fontSize: 11),
+                  color: AppColors.textPrimary,
+                  fontSize: 11,
+                ),
               ),
             ),
             Icon(icon, size: 14, color: AppColors.textPrimary),
@@ -297,7 +330,10 @@ class _CheckoutViewState extends State<CheckoutView> {
     );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [Text(label, style: gaya), Text(isi, style: gaya)],
+      children: [
+        Text(label, style: gaya),
+        Text(isi, style: gaya),
+      ],
     );
   }
 
@@ -311,21 +347,29 @@ class _CheckoutViewState extends State<CheckoutView> {
           child: Text(
             label,
             style: const TextStyle(
-                color: AppColors.textSecondary, fontSize: 10),
+              color: AppColors.textSecondary,
+              fontSize: 10,
+            ),
           ),
         ),
         Row(
           children: [
             Expanded(
               flex: 3,
-              child: _kotak(Icons.calendar_today_outlined, tanggalPendek(saat),
-                  () => _pilihTanggal(ambil)),
+              child: _kotak(
+                Icons.calendar_today_outlined,
+                tanggalPendek(saat),
+                () => _pilihTanggal(ambil),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
               flex: 2,
               child: _kotak(
-                  Icons.schedule, jamWib(saat), () => _pilihJam(ambil)),
+                Icons.schedule,
+                jamWib(saat),
+                () => _pilihJam(ambil),
+              ),
             ),
           ],
         ),
@@ -343,36 +387,45 @@ class _CheckoutViewState extends State<CheckoutView> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-            color: AppColors.textPrimary, fontSize: 9, height: 1.4),
+          color: AppColors.textPrimary,
+          fontSize: 9,
+          height: 1.4,
+        ),
       );
     }
+
+    final imageWidth = MediaQuery.of(context).size.width * 0.26;
+
     return GlassCard(
+      padding: const EdgeInsets.all(10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              width: 80,
-              height: 56,
-              child: (widget.mobil.foto == null ||
-                      widget.mobil.foto!.isEmpty)
-                  ? Image.asset(
-                      'assets/images/car1.png',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          Container(color: const Color(0xFF1F2937)),
-                    )
-                  : Image.network(
-                      widget.mobil.foto!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Image.asset(
+          SizedBox(
+            width: imageWidth,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: AspectRatio(
+                aspectRatio: 1.5,
+                child: (widget.mobil.foto == null || widget.mobil.foto!.isEmpty)
+                    ? Image.asset(
                         'assets/images/car1.png',
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
                             Container(color: const Color(0xFF1F2937)),
+                      )
+                    : Image.network(
+                        widget.mobil.foto!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            Image.asset(
+                              'assets/images/car1.png',
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(color: const Color(0xFF1F2937)),
+                            ),
                       ),
-                    ),
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -397,8 +450,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                 baris('Jenis BBM : ${m.bbm}'),
                 const Text(
                   'Harga tidak termasuk BBM',
-                  style: TextStyle(
-                      color: AppColors.textSecondary, fontSize: 8),
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
                 ),
                 Text(
                   '${rupiah(m.harga)} / hari',
@@ -418,118 +470,200 @@ class _CheckoutViewState extends State<CheckoutView> {
 
   @override
   Widget build(BuildContext context) {
-    return RentraScaffold(
-      title: 'CHECKOUT PEMESANAN',
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    final width = MediaQuery.of(context).size.width;
+    final side = width * 0.06;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: RentraBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, 16, side, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _ringkasMobil(),
-                    _judul('Data Pemesanan'),
-                    _field('Nama Lengkap', _nama),
-                    _field(
-                      'No. Telepon',
-                      _telepon,
-                      type: TextInputType.phone,
-                      validator: (v) => (v == null || v.trim().length < 10)
-                          ? 'Nomor telepon tidak valid'
-                          : null,
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
                     ),
-                    _field('Alamat', _alamat),
-                    _judul('Tanggal Sewa'),
-                    _rowTanggal('Tanggal Ambil:', true),
-                    const SizedBox(height: 10),
-                    _rowTanggal('Tanggal Kembali:', false),
-                    const SizedBox(height: 14),
-                    GlassCard(
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
+                      ),
+                      child: const Text(
+                        'User',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.maybePop(context),
+                      child: const Padding(
+                        padding: EdgeInsets.only(right: 10),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.textPrimary,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      'CHECKOUT PEMESANAN',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Form(
+                      key: _formKey,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _baris(
-                            '${rupiah(widget.mobil.harga)} x $_hari Hari',
-                            rupiah(_total),
+                          _ringkasMobil(),
+                          _judul('Data Pemesanan'),
+                          _field('Nama Lengkap', _nama),
+                          _field(
+                            'No. Telepon',
+                            _telepon,
+                            type: TextInputType.phone,
+                            validator: (v) =>
+                                (v == null || v.trim().length < 10)
+                                ? 'Nomor telepon tidak valid'
+                                : null,
                           ),
-                          const Divider(color: Color(0x40FFFFFF), height: 14),
-                          _baris('Total Bayar', rupiah(_total), tebal: true),
+                          _field('Alamat', _alamat),
+                          _judul('Tanggal Sewa'),
+                          _rowTanggal('Tanggal Ambil:', true),
+                          const SizedBox(height: 10),
+                          _rowTanggal('Tanggal Kembali:', false),
+                          const SizedBox(height: 14),
+                          GlassCard(
+                            child: Column(
+                              children: [
+                                _baris(
+                                  '${rupiah(widget.mobil.harga)} x $_hari Hari',
+                                  rupiah(_total),
+                                ),
+                                const Divider(
+                                  color: Color(0x40FFFFFF),
+                                  height: 14,
+                                ),
+                                _baris(
+                                  'Total Bayar',
+                                  rupiah(_total),
+                                  tebal: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                          _judul('Metode Pembayaran'),
+                          GestureDetector(
+                            onTap: _bukaPembayaran,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0x26FFFFFF),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: _bukti != null
+                                      ? const Color(0xFF4ADE80)
+                                      : const Color(0x80FFFFFF),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.account_balance_outlined,
+                                    size: 16,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Expanded(
+                                    child: Text(
+                                      'Transfer Bank',
+                                      style: TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    _bukti != null
+                                        ? Icons.check_circle
+                                        : Icons.chevron_right,
+                                    size: 18,
+                                    color: _bukti != null
+                                        ? const Color(0xFF4ADE80)
+                                        : AppColors.textPrimary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_bukti != null)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 4),
+                              child: Text(
+                                'Bukti pembayaran sudah diunggah',
+                                style: TextStyle(
+                                  color: Color(0xFF4ADE80),
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 8),
                         ],
                       ),
                     ),
-                    _judul('Metode Pembayaran'),
-                    GestureDetector(
-                      onTap: _bukaPembayaran,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: const Color(0x26FFFFFF),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: _bukti != null
-                                ? const Color(0xFF4ADE80)
-                                : const Color(0x80FFFFFF),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.account_balance_outlined,
-                                size: 16, color: AppColors.textPrimary),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Text(
-                                'Transfer Bank',
-                                style: TextStyle(
-                                    color: AppColors.textPrimary,
-                                    fontSize: 11),
-                              ),
-                            ),
-                            Icon(
-                              _bukti != null
-                                  ? Icons.check_circle
-                                  : Icons.chevron_right,
-                              size: 18,
-                              color: _bukti != null
-                                  ? const Color(0xFF4ADE80)
-                                  : AppColors.textPrimary,
-                            ),
-                          ],
-                        ),
-                      ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SmallButton(
+                      label: 'Cancel',
+                      color: const Color(0xFFEF4444),
+                      onTap: () => Navigator.pop(context),
                     ),
-                    if (_bukti != null)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4),
-                        child: Text(
-                          'Bukti pembayaran sudah diunggah',
-                          style: TextStyle(
-                              color: Color(0xFF4ADE80), fontSize: 9),
-                        ),
-                      ),
-                    const SizedBox(height: 8),
+                    SmallButton(
+                      label: _loading ? 'Menyimpan...' : 'Confirm',
+                      onTap: _loading ? null : _confirm,
+                    ),
                   ],
                 ),
-              ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              SmallButton(
-                label: 'Cancel',
-                color: const Color(0xFFEF4444),
-                onTap: () => Navigator.pop(context),
-              ),
-              SmallButton(
-                label: _loading ? 'Menyimpan...' : 'Confirm',
-                onTap: _loading ? null : _confirm,
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

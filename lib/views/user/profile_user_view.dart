@@ -90,9 +90,9 @@ class _ProfileUserViewState extends State<ProfileUserView> {
       await _auth.logout();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal logout: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal logout: $e')));
       return;
     }
     if (!mounted) return;
@@ -104,33 +104,33 @@ class _ProfileUserViewState extends State<ProfileUserView> {
   }
 
   Widget _baris(String label, String isi) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 96,
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 96,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
             ),
-            Expanded(
-              child: Text(
-                isi,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+        Expanded(
+          child: Text(
+            isi,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _fotoKtp() {
     final kosong = Container(
@@ -173,8 +173,11 @@ class _ProfileUserViewState extends State<ProfileUserView> {
     return SingleChildScrollView(
       child: Column(
         children: [
-          const Icon(Icons.account_circle_outlined,
-              color: AppColors.textPrimary, size: 64),
+          const Icon(
+            Icons.account_circle_outlined,
+            color: AppColors.textPrimary,
+            size: 64,
+          ),
           const SizedBox(height: 4),
           Text(
             _ambil('nama_user').toUpperCase(),
@@ -195,18 +198,16 @@ class _ProfileUserViewState extends State<ProfileUserView> {
             ),
             child: const Text(
               'Pengguna',
-              style: TextStyle(color: AppColors.textPrimary, fontSize: 10),
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0x26FFFFFF),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0x40FFFFFF)),
-            ),
+          GlassCard(
+            padding: const EdgeInsets.all(10),
             child: Column(
               children: [
                 _baris('Nama', _ambil('nama_user')),
@@ -224,6 +225,7 @@ class _ProfileUserViewState extends State<ProfileUserView> {
                 color: AppColors.textPrimary,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
               ),
             ),
           ),
@@ -238,8 +240,11 @@ class _ProfileUserViewState extends State<ProfileUserView> {
                 context,
                 MaterialPageRoute(builder: (_) => const EditPasswordView()),
               ),
-              icon: const Icon(Icons.lock_outline,
-                  size: 14, color: AppColors.textPrimary),
+              icon: const Icon(
+                Icons.lock_outline,
+                size: 14,
+                color: AppColors.textPrimary,
+              ),
               label: const Text(
                 'Edit Password',
                 style: TextStyle(color: AppColors.textPrimary, fontSize: 10),
@@ -265,46 +270,50 @@ class _ProfileUserViewState extends State<ProfileUserView> {
       title: 'PROFILE',
       navIndex: 3,
       centerTitle: false,
-      showBadge: false,
       child: Column(
         children: [
           Expanded(
             child: GlassCard(
-              padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+              padding: const EdgeInsets.all(10),
               child: !_siap
                   ? const Center(child: CircularProgressIndicator())
                   : _auth.role == null
-                      ? Center(
-                          child: Text(
-                            _auth.errorMessage ?? 'Sesi login tidak ditemukan',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        )
-                      : _isiKartu(),
+                  ? Center(
+                      child: Text(
+                        _auth.errorMessage ?? 'Sesi login tidak ditemukan',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    )
+                  : _isiKartu(),
             ),
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: 112,
-            height: 38,
-            child: OutlinedButton.icon(
-              onPressed: _logout,
-              icon: const Icon(Icons.logout,
-                  size: 14, color: Color(0xFFEF4444)),
-              label: const Text(
-                'Logout',
-                style: TextStyle(color: AppColors.textPrimary, fontSize: 10),
-              ),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: const Color(0x33EF4444),
-                side: const BorderSide(color: Color(0xFFEF4444)),
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+          const SizedBox(height: 12),
+          Center(
+            child: SizedBox(
+              width: 112,
+              height: 38,
+              child: OutlinedButton.icon(
+                onPressed: _logout,
+                icon: const Icon(
+                  Icons.logout,
+                  size: 14,
+                  color: Color(0xFFEF4444),
+                ),
+                label: const Text(
+                  'Logout',
+                  style: TextStyle(color: AppColors.textPrimary, fontSize: 10),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0x33EF4444),
+                  side: const BorderSide(color: Color(0xFFEF4444)),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
               ),
             ),
