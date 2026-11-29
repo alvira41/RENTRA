@@ -21,6 +21,8 @@ class _ActivityItem {
     required this.image,
     required this.status,
     required this.denda,
+    this.mulai,
+    this.kembali,
   });
 
   final int idOrder;
@@ -30,6 +32,8 @@ class _ActivityItem {
   final String phone;
   final String startDate;
   final String endDate;
+  final DateTime? mulai;
+  final DateTime? kembali;
   final String price;
   final String image;
   final String status;
@@ -45,8 +49,30 @@ class ActivityView extends StatefulWidget {
 
 class _ActivityViewState extends State<ActivityView> {
   late final OrderController _order;
+  DateTime? _tanggalDipilih;
 
-  List<_ActivityItem> get _items => _order.orders.map(_dariBaris).toList();
+  List<_ActivityItem> get _items {
+    final semua = _order.orders.map(_dariBaris).toList();
+    final pilih = _tanggalDipilih;
+    if (pilih == null) return semua;
+    final hari = DateTime(pilih.year, pilih.month, pilih.day);
+    return semua.where((item) {
+      final a = item.mulai == null
+          ? null
+          : DateTime(item.mulai!.year, item.mulai!.month, item.mulai!.day);
+      final b = item.kembali == null
+          ? null
+          : DateTime(
+              item.kembali!.year,
+              item.kembali!.month,
+              item.kembali!.day,
+            );
+      if (a == null && b == null) return false;
+      if (a == null) return b == hari;
+      if (b == null) return a == hari;
+      return !hari.isBefore(a) && !hari.isAfter(b);
+    }).toList();
+  }
 
   @override
   void initState() {
@@ -104,14 +130,27 @@ class _ActivityViewState extends State<ActivityView> {
       image: katalog?['image']?.toString() ?? '',
       status: row['status']?.toString() ?? '-',
       denda: denda,
+      mulai: mulai,
+      kembali: kembali,
     );
   }
 
   String _today() {
-    final now = DateTime.now();
-    final day = now.day.toString().padLeft(2, '0');
-    final month = now.month.toString().padLeft(2, '0');
-    return '$day-$month-${now.year}';
+    final tanggal = _tanggalDipilih ?? DateTime.now();
+    final day = tanggal.day.toString().padLeft(2, '0');
+    final month = tanggal.month.toString().padLeft(2, '0');
+    return '$day-$month-${tanggal.year}';
+  }
+
+  Future<void> _pilihTanggal() async {
+    final pilihan = await showDatePicker(
+      context: context,
+      initialDate: _tanggalDipilih ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (pilihan == null || !mounted) return;
+    setState(() => _tanggalDipilih = pilihan);
   }
 
   String _angka(String key) =>
@@ -197,6 +236,7 @@ class _ActivityViewState extends State<ActivityView> {
                             icon: Icons.calendar_today_outlined,
                             label: 'Tanggal',
                             value: _today(),
+                            onTap: _pilihTanggal,
                           ),
                         ),
                       ],
@@ -233,10 +273,12 @@ class _ActivityViewState extends State<ActivityView> {
                     if (_order.isLoading && items.isEmpty)
                       const Center(child: CircularProgressIndicator())
                     else if (items.isEmpty)
-                      const Center(
+                      Center(
                         child: Text(
-                          'Belum ada aktivitas',
-                          style: TextStyle(
+                          _tanggalDipilih == null
+                              ? 'Belum ada aktivitas'
+                              : 'Belum ada aktivitas pada ${_today()}',
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11,
                           ),
@@ -276,56 +318,61 @@ class _StatCard extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            decoration: BoxDecoration(
-              color: const Color(0x26FFFFFF),
-              borderRadius: BorderRadius.circular(13),
+    return GestureDetector(
+      onTap: onTap,
+      child: GlassCard(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: const Color(0x26FFFFFF),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, size: 14, color: AppColors.textPrimary),
             ),
-            child: Icon(icon, size: 14, color: AppColors.textPrimary),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 9,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 9,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
