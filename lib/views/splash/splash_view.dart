@@ -25,7 +25,9 @@ class _SplashViewState extends State<SplashView>
     );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
     _controller.forward();
-    _berandaSetelahSesi();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _berandaSetelahSesi(),
+    );
   }
 
   Future<void> _berandaSetelahSesi() async {

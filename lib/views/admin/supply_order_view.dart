@@ -32,7 +32,7 @@ class _SupplyOrderViewState extends State<SupplyOrderView> {
     final controllers = AppControllers.of(context);
     _order = controllers.order;
     _supply = controllers.supply;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

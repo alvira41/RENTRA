@@ -39,7 +39,7 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
     final stok = m?['total_stock_mitra'];
     _stok = TextEditingController(text: stok == null ? '1' : stok.toString());
     _idKategori = (m?['id_category_mitra'] as num?)?.toInt().toString();
-    _muatKategori();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muatKategori());
   }
 
   @override

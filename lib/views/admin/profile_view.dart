@@ -23,7 +23,9 @@ class _ProfileViewState extends State<ProfileView> {
     super.initState();
     _auth = AppControllers.of(context).auth;
     _siap = _auth.profile != null;
-    if (!_siap) _muatUlang();
+    if (!_siap) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _muatUlang());
+    }
   }
 
   Future<void> _muatUlang() async {

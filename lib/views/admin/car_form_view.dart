@@ -37,7 +37,7 @@ class _CarFormViewState extends State<CarFormView> {
     _namaController = TextEditingController();
     _stokController = TextEditingController(text: '1');
     _priceController = TextEditingController();
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   String? _categoryIdOf(dynamic value) {

@@ -23,7 +23,7 @@ class _ProfileUserViewState extends State<ProfileUserView> {
   void initState() {
     super.initState();
     _auth = AppControllers.of(context).auth;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

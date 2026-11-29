@@ -99,7 +99,7 @@ class RentraApp extends StatelessWidget {
         },
         AppRoutes.adminReturn: (context) => const ReturnView(),
         AppRoutes.adminSupply: (context) => const SupplyView(),
-        AppRoutes.adminSupplyStatus: (context) => const AdminSupplyStatusView(),
+        AppRoutes.adminSupplyStatus: (context) => const SupplyStatusView(),
         AppRoutes.adminSupplyOrder: (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
           return SupplyOrderView(

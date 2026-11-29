@@ -37,7 +37,7 @@ class _SupplyViewState extends State<SupplyView> {
   void initState() {
     super.initState();
     _supply = AppControllers.of(context).supply;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

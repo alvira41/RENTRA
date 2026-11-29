@@ -61,7 +61,7 @@ class _RiwayatViewState extends State<RiwayatView> {
   void initState() {
     super.initState();
     _order = AppControllers.of(context).order;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

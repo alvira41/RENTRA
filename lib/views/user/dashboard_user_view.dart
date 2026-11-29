@@ -34,7 +34,7 @@ class _DashboardUserViewState extends State<DashboardUserView> {
   void initState() {
     super.initState();
     _katalog = AppControllers.of(context).katalog;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

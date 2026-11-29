@@ -25,7 +25,7 @@ class _StatusSupplyMitraViewState extends State<StatusSupplyMitraView> {
     final controllers = AppControllers.of(context);
     _supply = controllers.supply;
     _idMitra = controllers.auth.idMitra;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

@@ -34,7 +34,7 @@ class _DetailOrderSupplyMitraViewState
     final controllers = AppControllers.of(context);
     _order = controllers.order;
     _supply = controllers.supply;
-    _muatFuture = _muat();
+    _muatFuture = Future<void>.delayed(Duration.zero, _muat);
   }
 
   Future<void> _muat() async {

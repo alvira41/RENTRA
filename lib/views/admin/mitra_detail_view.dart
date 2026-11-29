@@ -56,7 +56,7 @@ class _MitraDetailViewState extends State<MitraDetailView> {
     final args = ModalRoute.of(context)?.settings.arguments;
     _idMitra = widget.idMitra ??
         (args is String ? args : args?.toString());
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   Future<void> _muat() async {

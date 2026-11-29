@@ -81,7 +81,7 @@ class _ReturnViewState extends State<ReturnView> {
       if (rawDenda != null) _dendaController.text = rawDenda.toString();
     }
 
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
   @override

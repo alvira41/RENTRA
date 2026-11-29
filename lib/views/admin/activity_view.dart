@@ -174,7 +174,7 @@ class _ActivityViewState extends State<ActivityView> {
   void initState() {
     super.initState();
     _order = AppControllers.of(context).order;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
     _refreshTimer = Timer.periodic(
       const Duration(seconds: 3),
       (_) => _muat(auto: true),

@@ -22,7 +22,7 @@ class _PaymentProofViewState extends State<PaymentProofView> {
   void initState() {
     super.initState();
     _order = AppControllers.of(context).order;
-    _buktiFuture = _muat();
+    _buktiFuture = Future<String?>.delayed(Duration.zero, _muat);
   }
 
   Future<String?> _muat() async {

@@ -28,7 +28,7 @@ class _AktivitasMitraViewState extends State<AktivitasMitraView> {
     final controllers = AppControllers.of(context);
     _supply = controllers.supply;
     _idMitra = controllers.auth.idMitra;
-    _muat();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
     _refreshTimer = Timer.periodic(
       const Duration(seconds: 3),
       (_) => _muat(auto: true),
