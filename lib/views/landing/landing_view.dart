@@ -54,7 +54,7 @@ class LandingView extends StatelessWidget {
                     letterSpacing: 3,
                   ),
                 ),
-                SizedBox(height: size.height * 0.08),
+                const Spacer(),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Padding(
