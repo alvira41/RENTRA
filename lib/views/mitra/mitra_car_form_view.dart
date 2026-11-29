@@ -308,9 +308,9 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
                           Expanded(child: _pilihanTransmisi()),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      _label('Total Stok'),
                       _field(
-                        'Total Stok',
+                        'Masukkan total stok mobil',
                         _stok,
                         type: TextInputType.number,
                         formatters: [FilteringTextInputFormatter.digitsOnly],

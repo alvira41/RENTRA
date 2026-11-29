@@ -252,6 +252,8 @@ class MitraMobilCard extends StatelessWidget {
                     _baris('Kapasitas penumpang', data.kapasitas),
                     _baris('Jenis BBM', data.bbm),
                     _baris('Tipe Transmisi', data.kategori),
+                    if (data.status == 'Tersedia' || data.status == 'Habis')
+                      _baris('Stok', '${data.stok}'),
                     if (data.harga > 0) ...[
                       const SizedBox(height: 4),
                       const Text(
