@@ -157,7 +157,6 @@ class _CarFormViewState extends State<CarFormView> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final sidePadding = width * 0.06;
-    final uploadWidth = width * 0.42;
     final kategoriRows = _katalog.categories
         .where((k) => _categoryIdOf(k['id_category']) != null)
         .toList();
@@ -171,8 +170,8 @@ class _CarFormViewState extends State<CarFormView> {
       body: RentraBackground(
         child: SafeArea(
           bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 20),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -206,120 +205,158 @@ class _CarFormViewState extends State<CarFormView> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                Text(
-                  widget.isEdit ? 'Edit Data Mobil' : 'TAMBAH MOBIL BARU',
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const _SectionTitle('Unggah Foto Mobil'),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: _pilihFoto,
-                  child: Container(
-                    width: uploadWidth,
-                    height: uploadWidth * 0.7,
-                    decoration: BoxDecoration(
-                      color: const Color(0x14FFFFFF),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0x66FFFFFF)),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.add_photo_alternate_outlined,
-                          size: 28,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _foto?.name ?? 'Klik untuk\nunggah foto',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const _SectionTitle('Informasi Mobil'),
-                const SizedBox(height: 8),
-                _LabeledField(
-                  label: 'Nama Mobil',
-                  child: _FormInput(controller: _namaController),
-                ),
-                const SizedBox(height: 12),
-                _LabeledField(
-                  label: 'Kategori',
-                  child: _DropdownBox(
-                    value: _idKategori,
-                    items: [
-                      for (final k in kategoriRows)
-                        _categoryIdOf(k['id_category'])!,
-                    ],
-                    labels: {
-                      for (final k in kategoriRows)
-                        _categoryIdOf(k['id_category'])!:
-                            k['nama']?.toString() ?? '-',
-                    },
-                    onChanged: (v) => setState(() => _idKategori = v),
-                    onRefresh: () => _muat(dariTombol: true),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const _SectionTitle('Harga dan Stok'),
-                const SizedBox(height: 8),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: _LabeledField(
-                        label: 'Harga Sewa / Hari',
-                        child: _FormInput(
-                          controller: _priceController,
-                          keyboardType: TextInputType.number,
-                          formatters: [FilteringTextInputFormatter.digitsOnly],
-                          prefixText: 'Rp ',
+                    GestureDetector(
+                      onTap: () => Navigator.maybePop(context),
+                      child: const Padding(
+                        padding: EdgeInsets.only(right: 10),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.textPrimary,
+                          size: 16,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _LabeledField(
-                        label: 'Total Stok',
-                        child: _FormInput(
-                          controller: _stokController,
-                          keyboardType: TextInputType.number,
-                          formatters: [FilteringTextInputFormatter.digitsOnly],
-                        ),
+                    Text(
+                      widget.isEdit ? 'Edit Data Mobil' : 'TAMBAH MOBIL BARU',
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: GlassCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 4),
+                          const _SectionTitle('Unggah Foto Mobil'),
+                          const SizedBox(height: 6),
+                          Center(
+                            child: GestureDetector(
+                              onTap: _pilihFoto,
+                              child: Container(
+                                width: 84,
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: const Color(0x14FFFFFF),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: const Color(0x4DFFFFFF),
+                                  ),
+                                ),
+                                child: _foto == null
+                                    ? const Icon(
+                                        Icons.add_photo_alternate_outlined,
+                                        color: AppColors.textPrimary,
+                                        size: 28,
+                                      )
+                                    : Padding(
+                                        padding: const EdgeInsets.all(6),
+                                        child: Center(
+                                          child: Text(
+                                            _foto!.name,
+                                            maxLines: 3,
+                                            overflow: TextOverflow.ellipsis,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                              color: AppColors.textPrimary,
+                                              fontSize: 9,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const _SectionTitle('Informasi Mobil'),
+                          const SizedBox(height: 8),
+                          _LabeledField(
+                            label: 'Nama Mobil',
+                            child: _FormInput(controller: _namaController),
+                          ),
+                          const SizedBox(height: 12),
+                          _LabeledField(
+                            label: 'Kategori',
+                            child: _DropdownBox(
+                              value: _idKategori,
+                              items: [
+                                for (final k in kategoriRows)
+                                  _categoryIdOf(k['id_category'])!,
+                              ],
+                              labels: {
+                                for (final k in kategoriRows)
+                                  _categoryIdOf(k['id_category'])!:
+                                      k['nama']?.toString() ?? '-',
+                              },
+                              onChanged: (v) =>
+                                  setState(() => _idKategori = v),
+                              onRefresh: () => _muat(dariTombol: true),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const _SectionTitle('Harga dan Stok'),
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _LabeledField(
+                                  label: 'Harga Sewa / Hari',
+                                  child: _FormInput(
+                                    controller: _priceController,
+                                    keyboardType: TextInputType.number,
+                                    formatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    prefixText: 'Rp ',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _LabeledField(
+                                  label: 'Total Stok',
+                                  child: _FormInput(
+                                    controller: _stokController,
+                                    keyboardType: TextInputType.number,
+                                    formatters: [
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _PillButton(
                       label: 'Cancel',
-                      fill: const Color(0x33EF4444),
+                      fill: const Color(0x32EF4444),
                       border: const Color(0xFFEF4444),
-                      textColor: const Color(0xFFEF4444),
+                      textColor: AppColors.textPrimary,
                       onTap: () => Navigator.of(context).pop(),
                     ),
                     _PillButton(
                       label: _loading ? 'Menyimpan...' : 'Save',
-                      fill: const Color(0x334F6FB8),
+                      fill: const Color(0x324F6FB8),
                       border: const Color(0xFF4F6FB8),
-                      textColor: const Color(0xFF4F6FB8),
+                      textColor: AppColors.textPrimary,
                       onTap: _loading ? null : _onSave,
                     ),
                   ],
@@ -360,7 +397,7 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 9),
+      style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
     );
   }
 }
@@ -395,9 +432,9 @@ class _FormInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(6)),
-      borderSide: BorderSide.none,
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(4),
+      borderSide: const BorderSide(color: Color(0x4DFFFFFF)),
     );
 
     return TextField(
@@ -405,20 +442,15 @@ class _FormInput extends StatelessWidget {
       keyboardType: keyboardType,
       inputFormatters: formatters,
       maxLines: 1,
-      style: const TextStyle(
-        color: AppColors.buttonText,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
+      style: const TextStyle(color: AppColors.textPrimary, fontSize: 11),
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: const Color(0xFFD3D6E0),
+        fillColor: const Color(0x14FFFFFF),
         prefixText: prefixText,
         prefixStyle: const TextStyle(
-          color: AppColors.buttonText,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+          fontSize: 11,
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 10,
@@ -426,7 +458,9 @@ class _FormInput extends StatelessWidget {
         ),
         border: border,
         enabledBorder: border,
-        focusedBorder: border,
+        focusedBorder: border.copyWith(
+          borderSide: const BorderSide(color: Color(0xFFFFFFFF)),
+        ),
       ),
     );
   }
@@ -450,8 +484,9 @@ class _DropdownBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final decoration = BoxDecoration(
-      color: const Color(0xFFD3D6E0),
-      borderRadius: BorderRadius.circular(6),
+      color: const Color(0x14FFFFFF),
+      borderRadius: BorderRadius.circular(4),
+      border: Border.all(color: const Color(0x4DFFFFFF)),
     );
 
     if (items.isEmpty) {
@@ -465,9 +500,8 @@ class _DropdownBox extends StatelessWidget {
               child: Text(
                 'Belum ada kategori',
                 style: TextStyle(
-                  color: AppColors.buttonText,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
                 ),
               ),
             ),
@@ -475,7 +509,7 @@ class _DropdownBox extends StatelessWidget {
               IconButton(
                 icon: const Icon(
                   Icons.refresh,
-                  color: AppColors.buttonText,
+                  color: AppColors.textPrimary,
                   size: 16,
                 ),
                 onPressed: () => onRefresh!(),
@@ -490,7 +524,7 @@ class _DropdownBox extends StatelessWidget {
 
     return Container(
       height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: decoration,
       child: Row(
         children: [
@@ -502,21 +536,19 @@ class _DropdownBox extends StatelessWidget {
                 hint: const Text(
                   'Pilih kategori',
                   style: TextStyle(
-                    color: AppColors.buttonText,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
                   ),
                 ),
-                dropdownColor: const Color(0xFFD3D6E0),
+                dropdownColor: const Color(0xFF111B2E),
                 icon: const Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: AppColors.buttonText,
+                  color: AppColors.textPrimary,
                   size: 18,
                 ),
                 style: const TextStyle(
-                  color: AppColors.buttonText,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                  fontSize: 11,
                 ),
                 items: items
                     .map(
@@ -534,7 +566,7 @@ class _DropdownBox extends StatelessWidget {
             IconButton(
               icon: const Icon(
                 Icons.refresh,
-                color: AppColors.buttonText,
+                color: AppColors.textPrimary,
                 size: 16,
               ),
               onPressed: () => onRefresh!(),
@@ -567,19 +599,22 @@ class _PillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: textColor,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
+      child: Opacity(
+        opacity: onTap == null ? 0.4 : 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: border),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
