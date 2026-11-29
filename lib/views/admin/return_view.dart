@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../controllers/order_controller.dart';
 import '../../core/constants/app_colors.dart';
@@ -5,6 +6,7 @@ import '../../core/controllers/app_controllers.dart';
 import '../../core/utils/formatter.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class _ReturnItem {
   const _ReturnItem({
@@ -91,10 +93,14 @@ class _ReturnViewState extends State<ReturnView> {
       final ok = await _order.loadOrderDetail(_idOrder!);
       final row = _order.selectedOrder;
       if (!mounted) return;
-      if (!ok || row == null || (row['id_order'] as num?)?.toInt() != _idOrder) {
+      if (!ok ||
+          row == null ||
+          (row['id_order'] as num?)?.toInt() != _idOrder) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_order.errorMessage ?? 'Detail pesanan tidak ditemukan'),
+            content: Text(
+              _order.errorMessage ?? 'Detail pesanan tidak ditemukan',
+            ),
           ),
         );
         return;
@@ -131,8 +137,12 @@ class _ReturnViewState extends State<ReturnView> {
 
     return details.map((detail) {
       final katalog = (detail['katalog'] as Map?)?.cast<String, dynamic>();
-      final mulai = DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '');
-      final kembali = DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '');
+      final mulai = DateTime.tryParse(
+        detail['tanggal_pinjam']?.toString() ?? '',
+      );
+      final kembali = DateTime.tryParse(
+        detail['tanggal_kembali']?.toString() ?? '',
+      );
       return _ReturnItem(
         idOrder: (row['id_order'] as num?)?.toInt() ?? 0,
         idOrderDetail: (detail['id_order_details'] as num?)?.toInt() ?? 0,
@@ -171,7 +181,9 @@ class _ReturnViewState extends State<ReturnView> {
   }
 
   Future<void> _onReturn() async {
-    final terpilih = _items.where((e) => _selected.contains(e.idOrderDetail)).toList();
+    final terpilih = _items
+        .where((e) => _selected.contains(e.idOrderDetail))
+        .toList();
     if (terpilih.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pilih mobil yang dikembalikan')),
@@ -227,178 +239,197 @@ class _ReturnViewState extends State<ReturnView> {
         currentIndex: 1,
         onAddTap: () => showAddOptionsDialog(context),
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
-                  child: Center(
-                    child: Image.asset(
+      body: RentraBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
                       'assets/images/logo.png',
                       width: width * 0.3,
                       fit: BoxFit.contain,
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
-                  child: const Text(
-                    'Pengembalian',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 0, sidePadding, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: _pilihTanggal,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0x26FFFFFF),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0x40FFFFFF)),
-                            ),
-                            child: Text(
-                              'Aktual : ${Formatter.tanggal(_tanggal)}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 9,
-                              ),
-                            ),
-                          ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
+                      ),
+                      child: const Text(
+                        'Admin',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: SizedBox(
-                          height: 32,
-                          child: TextField(
-                            controller: _dendaController,
-                            keyboardType: TextInputType.number,
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 8),
+                child: const Text(
+                  'PENGEMBALIAN',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 0, sidePadding, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: _pilihTanggal,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0x26FFFFFF),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0x40FFFFFF)),
+                          ),
+                          child: Text(
+                            'Aktual : ${Formatter.tanggal(_tanggal)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 9,
                             ),
-                            decoration: const InputDecoration(
-                              hintText: 'Denda /hari (opsional)',
-                              hintStyle: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 9,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: SizedBox(
+                        height: 32,
+                        child: TextField(
+                          controller: _dendaController,
+                          keyboardType: TextInputType.number,
+                          style: const TextStyle(
+                            color: AppColors.buttonText,
+                            fontSize: 9,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: 'Denda /hari (opsional)',
+                            hintStyle: TextStyle(
+                              color: AppColors.buttonText,
+                              fontSize: 9,
+                            ),
+                            isDense: true,
+                            filled: true,
+                            fillColor: Color(0xFFD3D6E0),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(6),
                               ),
-                              contentPadding:
-                                  EdgeInsets.symmetric(horizontal: 10),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(10)),
-                                borderSide:
-                                    BorderSide(color: Color(0x40FFFFFF)),
+                              borderSide: BorderSide.none,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(6),
                               ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(10)),
-                                borderSide:
-                                    BorderSide(color: Color(0xFF60A5FA)),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(6),
                               ),
+                              borderSide: BorderSide.none,
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: ListenableBuilder(
-                    listenable: _order,
-                    builder: (context, _) {
-                      if (_order.isLoading && _items.isEmpty) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      return _items.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'Tidak ada mobil yang perlu dikembalikan',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
+              ),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: _order,
+                  builder: (context, _) {
+                    if (_order.isLoading && _items.isEmpty) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    return _items.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Tidak ada mobil yang perlu dikembalikan',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
                               ),
-                            )
-                          : ListView.separated(
-                              padding: EdgeInsets.fromLTRB(
-                                sidePadding,
-                                8,
-                                sidePadding,
-                                12,
-                              ),
-                              itemCount: _items.length,
-                              separatorBuilder: (context, index) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final item = _items[index];
-                                return _ReturnCard(
-                                  item: item,
-                                  checked: _selected.contains(item.idOrderDetail),
-                                  onToggle: () => _toggle(item),
-                                );
-                              },
-                            );
-                    },
-                  ),
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: EdgeInsets.fromLTRB(
+                              sidePadding,
+                              8,
+                              sidePadding,
+                              12,
+                            ),
+                            itemCount: _items.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final item = _items[index];
+                              return _ReturnCard(
+                                item: item,
+                                checked: _selected.contains(item.idOrderDetail),
+                                onToggle: () => _toggle(item),
+                              );
+                            },
+                          );
+                  },
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 4, sidePadding, 14),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _PillButton(
-                        label: 'Cancel',
-                        fill: const Color(0x33EF4444),
-                        border: const Color(0xFFEF4444),
-                        textColor: const Color(0xFFEF4444),
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                      _PillButton(
-                        label: 'Kembali',
-                        fill: const Color(0x333B82F6),
-                        border: const Color(0xFF3B82F6),
-                        textColor: const Color(0xFF60A5FA),
-                        onTap: _onReturn,
-                      ),
-                    ],
-                  ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 4, sidePadding, 14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _PillButton(
+                      label: 'Cancel',
+                      fill: const Color(0x33EF4444),
+                      border: const Color(0xFFEF4444),
+                      textColor: const Color(0xFFEF4444),
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                    _PillButton(
+                      label: 'Kembali',
+                      fill: const Color(0x334F6FB8),
+                      border: const Color(0xFF4F6FB8),
+                      textColor: const Color(0xFF4F6FB8),
+                      onTap: _onReturn,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -415,95 +446,134 @@ class _ReturnCard extends StatelessWidget {
   final bool checked;
   final VoidCallback onToggle;
 
+  Color _statusColor() {
+    switch (item.status) {
+      case 'completed':
+        return const Color(0xFF4ADE80);
+      case 'rejected':
+      case 'cancelled':
+        return const Color(0xFFEF4444);
+      case 'ongoing':
+      case 'confirmed':
+        return const Color(0xFF60A5FA);
+      default:
+        return const Color(0xFFFB923C);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final imageWidth = MediaQuery.of(context).size.width * 0.28;
+    final imageWidth = MediaQuery.of(context).size.width * 0.26;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onToggle,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: const Color(0x26FFFFFF),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: checked ? const Color(0xFF60A5FA) : const Color(0x40FFFFFF),
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: imageWidth,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: 1.5,
-                  child: item.image.isEmpty
-                      ? Image.asset(
-                          'assets/images/car1.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(color: const Color(0xFF1F2937)),
-                        )
-                      : Image.network(
-                          item.image,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(color: const Color(0xFF1F2937)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0x26FFFFFF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: checked
+                    ? const Color(0xFF60A5FA)
+                    : const Color(0x40FFFFFF),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: imageWidth,
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: AspectRatio(
+                          aspectRatio: 1.5,
+                          child: item.image.isEmpty
+                              ? Image.asset(
+                                  'assets/images/car1.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(color: const Color(0xFF1F2937)),
+                                )
+                              : Image.network(
+                                  item.image,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(color: const Color(0xFF1F2937)),
+                                ),
                         ),
+                      ),
+                      const SizedBox(height: 6),
+                      _StatusBadge(
+                        label: Formatter.statusOrder(item.status),
+                        color: _statusColor(),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.carName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.carName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      _DetailLine(label: 'Kode', value: item.transactionCode),
+                      _DetailLine(label: 'Nama', value: item.customer),
+                      _DetailLine(label: 'No telepon', value: item.phone),
+                      _DetailLine(label: 'Tanggal sewa', value: item.startDate),
+                      _DetailLine(
+                        label: 'Tanggal kembali',
+                        value: item.endDate,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Harga tidak termasuk BBM',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 8,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.price,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  _DetailLine(label: 'Kode', value: item.transactionCode),
-                  _DetailLine(
-                    label: 'Status',
-                    value: Formatter.statusOrder(item.status),
-                  ),
-                  _DetailLine(label: 'Nama', value: item.customer),
-                  _DetailLine(label: 'No telepon', value: item.phone),
-                  _DetailLine(label: 'Tanggal sewa', value: item.startDate),
-                  _DetailLine(label: 'Tanggal kembali', value: item.endDate),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.price,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  checked
+                      ? Icons.check_box_rounded
+                      : Icons.check_box_outline_blank_rounded,
+                  size: 18,
+                  color: AppColors.textPrimary,
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            Icon(
-              checked
-                  ? Icons.check_box_rounded
-                  : Icons.check_box_outline_blank_rounded,
-              size: 18,
-              color: AppColors.textPrimary,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -525,7 +595,38 @@ class _DetailLine extends StatelessWidget {
       style: const TextStyle(
         color: AppColors.textPrimary,
         fontSize: 9,
-        height: 1.5,
+        height: 1.4,
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withAlpha(40),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

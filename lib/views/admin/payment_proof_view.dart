@@ -3,6 +3,7 @@ import '../../controllers/order_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
 import '../../core/utils/formatter.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class PaymentProofView extends StatefulWidget {
   const PaymentProofView({super.key, this.idOrder});
@@ -74,149 +75,183 @@ class _PaymentProofViewState extends State<PaymentProofView> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: ListenableBuilder(
-              listenable: _order,
-              builder: (context, _) {
-                final order = widget.idOrder == null ? null : _order.selectedOrder;
-                final valid = order != null &&
-                    (order['id_order'] as num?)?.toInt() == widget.idOrder;
-                final row = valid ? order : <String, dynamic>{};
-                final aksi = valid ? _aksi() : null;
+      body: RentraBackground(
+        child: SafeArea(
+          child: ListenableBuilder(
+            listenable: _order,
+            builder: (context, _) {
+              final order = widget.idOrder == null
+                  ? null
+                  : _order.selectedOrder;
+              final valid =
+                  order != null &&
+                  (order['id_order'] as num?)?.toInt() == widget.idOrder;
+              final row = valid ? order : <String, dynamic>{};
+              final aksi = valid ? _aksi() : null;
 
-                return Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(
-                          sidePadding,
-                          16,
-                          sidePadding,
-                          16,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Image.asset(
+              return Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        sidePadding,
+                        16,
+                        sidePadding,
+                        16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Image.asset(
                                 'assets/images/logo.png',
                                 width: width * 0.3,
                                 fit: BoxFit.contain,
                               ),
-                            ),
-                            const SizedBox(height: 24),
-                            if (!valid && _order.isLoading)
-                              const Center(child: CircularProgressIndicator())
-                            else if (!valid)
-                              const Center(
-                                child: Text(
-                                  'Pilih pesanan terlebih dahulu',
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1D3157),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFF4F6FB8),
                                   ),
                                 ),
-                              )
-                            else ...[
-                              _TotalCard(
-                                total: Formatter.rupiah(row['total_price'] as num?),
-                              ),
-                              const SizedBox(height: 12),
-                              _InfoCard(
-                                status: Formatter.statusOrder(row['status']?.toString()),
-                                method: 'Transfer Bank',
-                                date: _tanggalOrder(row),
-                                orderId: row['transaction_code']?.toString() ?? '-',
-                                customer:
-                                    (row['user'] as Map?)?['nama_user']?.toString() ??
-                                    '-',
-                                phone: (row['user'] as Map?)?['no_telepon_user']
-                                        ?.toString() ??
-                                    '-',
-                                details: _detailMobil(row),
-                              ),
-                              const SizedBox(height: 18),
-                              const Center(
-                                child: Text(
-                                  'Bukti Pembayaran',
+                                child: const Text(
+                                  'Admin',
                                   style: TextStyle(
                                     color: AppColors.textPrimary,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              FutureBuilder<String?>(
-                                future: _buktiFuture,
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState !=
-                                      ConnectionState.done) {
-                                    return const Center(
-                                      child: CircularProgressIndicator(),
-                                    );
-                                  }
-                                  return _ProofBox(url: snapshot.data);
-                                },
-                              ),
                             ],
-                          ],
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        sidePadding,
-                        0,
-                        sidePadding,
-                        16,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _PillButton(
-                            label: 'Back',
-                            color: AppColors.textPrimary,
-                            onTap: () => Navigator.of(context).pop(),
                           ),
-                          if (aksi != null)
-                            _PillButton(
-                              label: aksi,
-                              color: const Color(0xFF4ADE80),
-                              onTap: _proses,
+                          const SizedBox(height: 18),
+                          const Text(
+                            'BUKTI PEMBAYARAN',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
                             ),
+                          ),
+                          const SizedBox(height: 12),
+                          if (!valid && _order.isLoading)
+                            const Center(child: CircularProgressIndicator())
+                          else if (!valid)
+                            const Center(
+                              child: Text(
+                                'Pilih pesanan terlebih dahulu',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            )
+                          else ...[
+                            _TotalCard(
+                              total: Formatter.rupiah(
+                                row['total_price'] as num?,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _InfoCard(
+                              status: Formatter.statusOrder(
+                                row['status']?.toString(),
+                              ),
+                              method: 'Transfer Bank',
+                              date: _tanggalOrder(row),
+                              orderId:
+                                  row['transaction_code']?.toString() ?? '-',
+                              customer:
+                                  (row['user'] as Map?)?['nama_user']
+                                      ?.toString() ??
+                                  '-',
+                              phone:
+                                  (row['user'] as Map?)?['no_telepon_user']
+                                      ?.toString() ??
+                                  '-',
+                              details: _detailMobil(row),
+                            ),
+                            const SizedBox(height: 18),
+                            const Center(
+                              child: Text(
+                                'Bukti Pembayaran',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            FutureBuilder<String?>(
+                              future: _buktiFuture,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState !=
+                                    ConnectionState.done) {
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                }
+                                return _ProofBox(url: snapshot.data);
+                              },
+                            ),
+                          ],
                         ],
                       ),
                     ),
-                  ],
-                );
-              },
-            ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      sidePadding,
+                      0,
+                      sidePadding,
+                      16,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _PillButton(
+                          label: 'Back',
+                          color: AppColors.textSecondary,
+                          onTap: () => Navigator.of(context).pop(),
+                        ),
+                        if (aksi != null)
+                          _PillButton(
+                            label: aksi,
+                            color: const Color(0xFF4ADE80),
+                            onTap: _proses,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
 
   String _tanggalOrder(Map<String, dynamic> row) {
     final details = (row['order_details'] as List?) ?? const [];
-    final first = details.isEmpty ? null : details.first as Map<String, dynamic>;
+    final first = details.isEmpty
+        ? null
+        : details.first as Map<String, dynamic>;
     return _waktu(
-        row['created_at']?.toString() ?? first?['tanggal_pinjam']?.toString());
+      row['created_at']?.toString() ?? first?['tanggal_pinjam']?.toString(),
+    );
   }
 
   String _waktu(String? iso) {
@@ -233,8 +268,12 @@ class _PaymentProofViewState extends State<PaymentProofView> {
     );
     return details.map((detail) {
       final katalog = (detail['katalog'] as Map?)?.cast<String, dynamic>();
-      final mulai = DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '');
-      final kembali = DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '');
+      final mulai = DateTime.tryParse(
+        detail['tanggal_pinjam']?.toString() ?? '',
+      );
+      final kembali = DateTime.tryParse(
+        detail['tanggal_kembali']?.toString() ?? '',
+      );
       return '${katalog?['nama_mobil'] ?? '-'} | ${Formatter.tanggal(mulai)} - '
           '${Formatter.tanggal(kembali)} | ${Formatter.rupiah(detail['subtotal'] as num?)}';
     }).toList();
@@ -248,16 +287,7 @@ class _GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
-      child: child,
-    );
+    return GlassCard(padding: const EdgeInsets.all(10), child: child);
   }
 }
 
@@ -335,8 +365,21 @@ class _InfoCard extends StatelessWidget {
   final String phone;
   final List<String> details;
 
+  Color _statusColor() {
+    final teks = status.toLowerCase();
+    if (teks.contains('ditolak') || teks.contains('gagal')) {
+      return const Color(0xFFEF4444);
+    }
+    if (teks.contains('menunggu')) return const Color(0xFFFB923C);
+    if (teks.contains('disewa') || teks.contains('berjalan')) {
+      return const Color(0xFF60A5FA);
+    }
+    return const Color(0xFF4ADE80);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final statusColor = _statusColor();
     return _GlassCard(
       child: Column(
         children: [
@@ -346,15 +389,15 @@ class _InfoCard extends StatelessWidget {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFF4ADE80).withAlpha(40),
+                color: statusColor.withAlpha(40),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF4ADE80)),
+                border: Border.all(color: statusColor),
               ),
               child: Text(
                 status,
-                style: const TextStyle(
-                  color: Color(0xFF4ADE80),
-                  fontSize: 8,
+                style: TextStyle(
+                  color: statusColor,
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -396,10 +439,7 @@ class _InfoCard extends StatelessWidget {
             children: [
               const Text(
                 'Detail Sewa',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 9,
-                ),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 9),
               ),
               const SizedBox(height: 4),
               ...(details.isEmpty
@@ -454,10 +494,7 @@ class _InfoRow extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 9,
-            ),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 9),
           ),
         ),
         const SizedBox(width: 8),
@@ -514,8 +551,9 @@ class _ProofBox extends StatelessWidget {
         width: width * 0.55,
         height: width * 0.8,
         decoration: BoxDecoration(
-          color: const Color(0xFFE5E7EB),
-          borderRadius: BorderRadius.circular(10),
+          color: const Color(0x26FFFFFF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x40FFFFFF)),
         ),
         child: url == null || url!.isEmpty
             ? const Column(
@@ -524,14 +562,14 @@ class _ProofBox extends StatelessWidget {
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 36,
-                    color: Color(0xFF6B7280),
+                    color: AppColors.textSecondary,
                   ),
                   SizedBox(height: 8),
                   Text(
                     'Bukti belum diunggah',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0xFF6B7280),
+                      color: AppColors.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -548,14 +586,14 @@ class _ProofBox extends StatelessWidget {
                       Icon(
                         Icons.broken_image_outlined,
                         size: 36,
-                        color: Color(0xFF6B7280),
+                        color: AppColors.textSecondary,
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Bukti tidak dapat ditampilkan',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color(0xFF6B7280),
+                          color: AppColors.textSecondary,
                           fontSize: 10,
                         ),
                       ),
@@ -592,8 +630,8 @@ class _PillButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: color,
             fontSize: 10,
             fontWeight: FontWeight.w600,
           ),

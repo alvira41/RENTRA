@@ -5,6 +5,7 @@ import '../../core/controllers/app_controllers.dart';
 import '../../core/routes/app_routes.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class _MitraItem {
   const _MitraItem({
@@ -52,18 +53,19 @@ class _SupplyViewState extends State<SupplyView> {
   }
 
   List<_MitraItem> get _mitra => _supply.mitraList.map((row) {
-        final id = row['id_mitra']?.toString() ?? '';
-        return _MitraItem(
-          id: id,
-          name: row['nama_rental']?.toString() ?? '-',
-          owner: row['nama_pemilik']?.toString() ?? '-',
-          phone: row['no_telepon']?.toString() ?? '-',
-          pending: _supply.supplies
-              .where((s) =>
-                  s['id_mitra']?.toString() == id && s['status'] == 'pending')
-              .length,
-        );
-      }).toList();
+    final id = row['id_mitra']?.toString() ?? '';
+    return _MitraItem(
+      id: id,
+      name: row['nama_rental']?.toString() ?? '-',
+      owner: row['nama_pemilik']?.toString() ?? '-',
+      phone: row['no_telepon']?.toString() ?? '-',
+      pending: _supply.supplies
+          .where(
+            (s) => s['id_mitra']?.toString() == id && s['status'] == 'pending',
+          )
+          .length,
+    );
+  }).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -76,126 +78,138 @@ class _SupplyViewState extends State<SupplyView> {
         currentIndex: 3,
         onAddTap: () => showAddOptionsDialog(context),
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    width: width * 0.3,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 12),
-                  child: const Text(
-                    'Mitra',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+      body: RentraBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: sidePadding),
-                  child: _SummaryCard(
-                    label: 'Status Supply',
-                    value:
-                        '${_supply.supplies.length} supply • ${_supply.supplies.where((s) => s['status'] == 'pending').length} menunggu',
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(sidePadding, 10, sidePadding, 12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 34,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final hasil = await Navigator.of(context)
-                            .pushNamed(AppRoutes.adminAddMitra);
-                        if (hasil == true && mounted) _muat();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4F6FB8).withAlpha(50),
-                        foregroundColor: AppColors.textPrimary,
-                        elevation: 0,
-                        side: const BorderSide(color: Color(0xFF4F6FB8)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        textStyle: const TextStyle(
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
+                      ),
+                      child: const Text(
+                        'Admin',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      child: const Text('Tambah Mitra'),
                     ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 18, sidePadding, 12),
+                child: const Text(
+                  'MITRA',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
                   ),
                 ),
-                Expanded(
-                  child: ListenableBuilder(
-                    listenable: _supply,
-                    builder: (context, _) {
-                      final data = _mitra;
-                      return data.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'Belum ada mitra terdaftar',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              padding: EdgeInsets.fromLTRB(
-                                sidePadding,
-                                0,
-                                sidePadding,
-                                16,
-                              ),
-                              itemCount: data.length,
-                              separatorBuilder: (context, index) =>
-                                  const SizedBox(height: 10),
-                              itemBuilder: (context, index) {
-                                final item = data[index];
-                                return _MitraRow(
-                                  item: item,
-                                  onTap: () async {
-                                    await Navigator.of(context).pushNamed(
-                                      AppRoutes.adminMitraDetail,
-                                      arguments: item.id,
-                                    );
-                                    if (mounted) _muat();
-                                  },
-                                );
-                              },
-                            );
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: sidePadding),
+                child: _SummaryCard(
+                  label: 'Status Supply',
+                  value:
+                      '${_supply.supplies.length} supply • ${_supply.supplies.where((s) => s['status'] == 'pending').length} menunggu',
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 10, sidePadding, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 34,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final hasil = await Navigator.of(
+                        context,
+                      ).pushNamed(AppRoutes.adminAddMitra);
+                      if (hasil == true && mounted) _muat();
                     },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4F6FB8).withAlpha(50),
+                      foregroundColor: const Color(0xFF4F6FB8),
+                      elevation: 0,
+                      side: const BorderSide(color: Color(0xFF4F6FB8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: const Text('Tambah Mitra'),
                   ),
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: _supply,
+                  builder: (context, _) {
+                    final data = _mitra;
+                    return data.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Belum ada mitra terdaftar',
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            padding: EdgeInsets.fromLTRB(
+                              sidePadding,
+                              0,
+                              sidePadding,
+                              16,
+                            ),
+                            itemCount: data.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final item = data[index];
+                              return _MitraRow(
+                                item: item,
+                                onTap: () async {
+                                  await Navigator.of(context).pushNamed(
+                                    AppRoutes.adminMitraDetail,
+                                    arguments: item.id,
+                                  );
+                                  if (mounted) _muat();
+                                },
+                              );
+                            },
+                          );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -209,14 +223,8 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Row(
         children: [
           Container(
@@ -271,19 +279,14 @@ class _MitraRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = item.pending > 0
-        ? const Color(0xFFFACC15)
+        ? const Color(0xFFFB923C)
         : const Color(0xFF4ADE80);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Container(
+      child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0x26FFFFFF),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x40FFFFFF)),
-        ),
         child: Row(
           children: [
             Expanded(
@@ -325,7 +328,7 @@ class _MitraRow extends StatelessWidget {
                 '${item.pending} pending',
                 style: TextStyle(
                   color: color,
-                  fontSize: 8,
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
               ),

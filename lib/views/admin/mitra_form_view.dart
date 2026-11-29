@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../controllers/auth_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class MitraFormView extends StatefulWidget {
   const MitraFormView({super.key});
@@ -44,9 +45,9 @@ class _MitraFormViewState extends State<MitraFormView> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _onSave() async {
@@ -100,133 +101,142 @@ class _MitraFormViewState extends State<MitraFormView> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final sidePadding = width * 0.08;
+    final sidePadding = width * 0.06;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Image.asset(
-                    'assets/images/logo.png',
-                    width: width * 0.3,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(height: 28),
-                  const Text(
-                    'Tambah Mitra',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+      body: RentraBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _LabeledField(
-                          label: 'Nama Mitra',
-                          child: _FormInput(controller: _nameController),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1D3157),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFF4F6FB8)),
+                      ),
+                      child: const Text(
+                        'Admin',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _LabeledField(
-                          label: 'Nama Pemilik',
-                          child: _FormInput(controller: _ownerController),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  _LabeledField(
-                    label: 'Alamat',
-                    child: _FormInput(controller: _addressController),
-                  ),
-                  const SizedBox(height: 12),
-                  _LabeledField(
-                    label: 'No Telepon',
-                    child: _FormInput(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      formatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'TAMBAH MITRA',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
                   ),
-                  const SizedBox(height: 12),
-                  _LabeledField(
-                    label: 'Email',
-                    child: _FormInput(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _LabeledField(
-                    label: 'Password',
-                    child: _FormInput(
-                      controller: _passwordController,
-                      obscure: _obscurePassword,
-                      onToggleObscure: () => setState(
-                        () => _obscurePassword = !_obscurePassword,
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _LabeledField(
+                        label: 'Nama Mitra',
+                        child: _FormInput(controller: _nameController),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  _LabeledField(
-                    label: 'Konfirmasi Password',
-                    child: _FormInput(
-                      controller: _confirmController,
-                      obscure: _obscureConfirm,
-                      onToggleObscure: () => setState(
-                        () => _obscureConfirm = !_obscureConfirm,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _LabeledField(
+                        label: 'Nama Pemilik',
+                        child: _FormInput(controller: _ownerController),
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _LabeledField(
+                  label: 'Alamat',
+                  child: _FormInput(controller: _addressController),
+                ),
+                const SizedBox(height: 12),
+                _LabeledField(
+                  label: 'No Telepon',
+                  child: _FormInput(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    formatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
-                  const SizedBox(height: 28),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _PillButton(
-                        label: 'Cancel',
-                        fill: const Color(0x33EF4444),
-                        border: const Color(0xFFEF4444),
-                        textColor: const Color(0xFFEF4444),
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                      _PillButton(
-                        label: _loading ? 'Menyimpan...' : 'Save',
-                        fill: const Color(0x333B82F6),
-                        border: const Color(0xFF3B82F6),
-                        textColor: const Color(0xFF60A5FA),
-                        onTap: _loading ? null : _onSave,
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 12),
+                _LabeledField(
+                  label: 'Email',
+                  child: _FormInput(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                _LabeledField(
+                  label: 'Password',
+                  child: _FormInput(
+                    controller: _passwordController,
+                    obscure: _obscurePassword,
+                    onToggleObscure: () =>
+                        setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _LabeledField(
+                  label: 'Konfirmasi Password',
+                  child: _FormInput(
+                    controller: _confirmController,
+                    obscure: _obscureConfirm,
+                    onToggleObscure: () =>
+                        setState(() => _obscureConfirm = !_obscureConfirm),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _PillButton(
+                      label: 'Cancel',
+                      fill: const Color(0x33EF4444),
+                      border: const Color(0xFFEF4444),
+                      textColor: const Color(0xFFEF4444),
+                      onTap: () => Navigator.of(context).pop(),
+                    ),
+                    _PillButton(
+                      label: _loading ? 'Menyimpan...' : 'Save',
+                      fill: const Color(0x334F6FB8),
+                      border: const Color(0xFF4F6FB8),
+                      textColor: const Color(0xFF4F6FB8),
+                      onTap: _loading ? null : _onSave,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -245,10 +255,7 @@ class _LabeledField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 9,
-          ),
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 9),
         ),
         const SizedBox(height: 4),
         child,

@@ -6,6 +6,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/utils/formatter.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/rentra_scaffold.dart';
 
 class _ActivityItem {
   const _ActivityItem({
@@ -127,140 +128,144 @@ class _ActivityViewState extends State<ActivityView> {
         currentIndex: 4,
         onAddTap: () => showAddOptionsDialog(context),
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/images/background.jpeg',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    const SizedBox.shrink(),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: SafeArea(
-              bottom: false,
-              child: ListenableBuilder(
-                listenable: _order,
-                builder: (context, _) {
-                  final items = _items;
-                  return SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      sidePadding,
-                      16,
-                      sidePadding,
-                      16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      body: RentraBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListenableBuilder(
+            listenable: _order,
+            builder: (context, _) {
+              final items = _items;
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Image.asset(
                           'assets/images/logo.png',
                           width: width * 0.3,
                           fit: BoxFit.contain,
                         ),
-                        const SizedBox(height: 18),
-                        const Text(
-                          'AKTIVITAS',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.3,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1D3157),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFF4F6FB8)),
+                          ),
+                          child: const Text(
+                            'Admin',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _StatCard(
-                                icon: Icons.account_balance_wallet_outlined,
-                                label: 'Pendapatan',
-                                value: Formatter.rupiah(
-                                  _order.stats['total_pendapatan'] as num?,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _StatCard(
-                                icon: Icons.calendar_today_outlined,
-                                label: 'Tanggal',
-                                value: _today(),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _StatCard(
-                                icon: Icons.directions_car_outlined,
-                                label: 'Total Mobil',
-                                value: _angka('total_mobil'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _StatCard(
-                                icon: Icons.key_outlined,
-                                label: 'Sewa Aktif',
-                                value: _angka('order_ongoing'),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Denda tercatat: ${_order.dendaList.length}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 9,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (_order.isLoading && items.isEmpty)
-                          const Center(child: CircularProgressIndicator())
-                        else if (items.isEmpty)
-                          const Center(
-                            child: Text(
-                              'Belum ada aktivitas',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 12,
-                              ),
-                            ),
-                          )
-                        else
-                          ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: items.length,
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final item = items[index];
-                              return _ActivityCard(
-                                item: item,
-                                onProof: () => Navigator.of(context).pushNamed(
-                                  AppRoutes.adminPaymentProof,
-                                  arguments: item.idOrder,
-                                ),
-                              );
-                            },
-                          ),
                       ],
                     ),
-                  );
-                },
-              ),
-            ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'AKTIVITAS',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _StatCard(
+                            icon: Icons.account_balance_wallet_outlined,
+                            label: 'Pendapatan',
+                            value: Formatter.rupiah(
+                              _order.stats['total_pendapatan'] as num?,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _StatCard(
+                            icon: Icons.calendar_today_outlined,
+                            label: 'Tanggal',
+                            value: _today(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _StatCard(
+                            icon: Icons.directions_car_outlined,
+                            label: 'Total Mobil',
+                            value: _angka('total_mobil'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _StatCard(
+                            icon: Icons.key_outlined,
+                            label: 'Sewa Aktif',
+                            value: _angka('order_ongoing'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Denda tercatat: ${_order.dendaList.length}',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 9,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_order.isLoading && items.isEmpty)
+                      const Center(child: CircularProgressIndicator())
+                    else if (items.isEmpty)
+                      const Center(
+                        child: Text(
+                          'Belum ada aktivitas',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      )
+                    else
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: items.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          return _ActivityCard(
+                            item: item,
+                            onProof: () => Navigator.of(context).pushNamed(
+                              AppRoutes.adminPaymentProof,
+                              arguments: item.idOrder,
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
@@ -279,13 +284,8 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
+    return GlassCard(
+      padding: const EdgeInsets.all(10),
       child: Row(
         children: [
           Container(
@@ -308,7 +308,7 @@ class _StatCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.textSecondary,
-                    fontSize: 8,
+                    fontSize: 9,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -318,7 +318,7 @@ class _StatCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -354,16 +354,11 @@ class _ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageWidth = MediaQuery.of(context).size.width * 0.28;
+    final imageWidth = MediaQuery.of(context).size.width * 0.26;
     final statusColor = _statusColor();
 
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0x26FFFFFF),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x40FFFFFF)),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -405,7 +400,7 @@ class _ActivityCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 _Chip(
                   label: 'Bukti',
-                  color: const Color(0xFFFACC15),
+                  color: const Color(0xFF60A5FA),
                   onTap: onProof,
                 ),
               ],
@@ -433,6 +428,11 @@ class _ActivityCard extends StatelessWidget {
                 _DetailLine(label: 'Tanggal sewa', value: item.startDate),
                 _DetailLine(label: 'Tanggal kembali', value: item.endDate),
                 const SizedBox(height: 6),
+                const Text(
+                  'Harga tidak termasuk BBM',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   item.price,
                   maxLines: 1,
@@ -467,7 +467,7 @@ class _DetailLine extends StatelessWidget {
       style: const TextStyle(
         color: AppColors.textPrimary,
         fontSize: 9,
-        height: 1.5,
+        height: 1.4,
       ),
     );
   }
@@ -499,7 +499,7 @@ class _Chip extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: color,
-            fontSize: 8,
+            fontSize: 10,
             fontWeight: FontWeight.w600,
           ),
         ),

@@ -153,9 +153,9 @@ class _ProfileViewState extends State<ProfileView> {
       await _auth.logout();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal logout: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal logout: $e')));
       return;
     }
     if (!mounted) return;
@@ -168,60 +168,32 @@ class _ProfileViewState extends State<ProfileView> {
 
   @override
   Widget build(BuildContext context) {
-    return RentraScaffold(
-      title: 'PROFILE',
-      bottom: SizedBox(
-        width: 112,
-        height: 38,
-        child: OutlinedButton.icon(
-          onPressed: _logout,
-          icon: const Icon(Icons.logout, size: 14, color: Color(0xFFEF4444)),
-          label: const Text(
-            'Logout',
-            style: TextStyle(color: AppColors.textPrimary, fontSize: 10),
-          ),
-          style: OutlinedButton.styleFrom(
-            backgroundColor: const Color(0x33EF4444),
-            side: const BorderSide(color: Color(0xFFEF4444)),
-            padding: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
-          ),
-        ),
-      ),
-      child: GlassCard(
-        padding: const EdgeInsets.all(14),
-        child: !_siap
-            ? const Center(child: CircularProgressIndicator())
-            : _auth.role == null
-                ? Center(
-                    child: Text(
-                      _auth.errorMessage ?? 'Sesi login tidak ditemukan',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
+    final width = MediaQuery.of(context).size.width;
+    final side = width * 0.06;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: RentraBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(side, 16, side, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: width * 0.3,
+                      fit: BoxFit.contain,
                     ),
-                  )
-                : Column(
-                    children: [
-                      const Icon(Icons.account_circle_outlined,
-                          color: AppColors.textPrimary, size: 64),
-                      const SizedBox(height: 4),
-                      Text(
-                        _nama.toUpperCase(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
+                    if (_auth.role != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 2),
+                          horizontal: 14,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF1D3157),
                           borderRadius: BorderRadius.circular(20),
@@ -232,91 +204,214 @@ class _ProfileViewState extends State<ProfileView> {
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 10,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0x26FFFFFF),
-                              borderRadius: BorderRadius.circular(14),
-                              border:
-                                  Border.all(color: const Color(0x40FFFFFF)),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.maybePop(context),
+                      child: const Padding(
+                        padding: EdgeInsets.only(right: 10),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.textPrimary,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const Text(
+                      'PROFILE',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: GlassCard(
+                    padding: const EdgeInsets.all(10),
+                    child: !_siap
+                        ? const Center(child: CircularProgressIndicator())
+                        : _auth.role == null
+                        ? Center(
+                            child: Text(
+                              _auth.errorMessage ??
+                                  'Sesi login tidak ditemukan',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                              ),
                             ),
-                            child: Column(
-                              children: [
-                                for (final b in _baris)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 4),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                          )
+                        : Column(
+                            children: [
+                              const Icon(
+                                Icons.account_circle_outlined,
+                                color: AppColors.textPrimary,
+                                size: 64,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _nama.toUpperCase(),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1D3157),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFF4F6FB8),
+                                  ),
+                                ),
+                                child: Text(
+                                  _peran,
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  child: GlassCard(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Column(
                                       children: [
-                                        SizedBox(
-                                          width: 104,
-                                          child: Text(
-                                            b.key,
-                                            style: const TextStyle(
-                                              color: AppColors.textPrimary,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
+                                        for (final b in _baris)
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 4,
+                                            ),
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                SizedBox(
+                                                  width: 104,
+                                                  child: Text(
+                                                    b.key,
+                                                    style: const TextStyle(
+                                                      color:
+                                                          AppColors.textPrimary,
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    b.value,
+                                                    style: const TextStyle(
+                                                      color: AppColors
+                                                          .textSecondary,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        ),
-                                        Expanded(
-                                          child: Text(
-                                            b.value,
-                                            style: const TextStyle(
-                                              color: AppColors.textSecondary,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ),
                                       ],
                                     ),
                                   ),
-                              ],
-                            ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 38,
+                                child: OutlinedButton.icon(
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const EditPasswordView(),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.lock_outline,
+                                    size: 14,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                  label: const Text(
+                                    'Edit Password',
+                                    style: TextStyle(
+                                      color: AppColors.textPrimary,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: const Color(0x26FFFFFF),
+                                    side: const BorderSide(
+                                      color: Color(0x40FFFFFF),
+                                    ),
+                                    alignment: Alignment.centerLeft,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 38,
-                        child: OutlinedButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const EditPasswordView(),
-                            ),
-                          ),
-                          icon: const Icon(Icons.lock_outline,
-                              size: 14, color: AppColors.textPrimary),
-                          label: const Text(
-                            'Edit Password',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 10,
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: const Color(0x26FFFFFF),
-                            side: const BorderSide(color: Color(0x40FFFFFF)),
-                            alignment: Alignment.centerLeft,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: SizedBox(
+                    width: 112,
+                    height: 38,
+                    child: OutlinedButton.icon(
+                      onPressed: _logout,
+                      icon: const Icon(
+                        Icons.logout,
+                        size: 14,
+                        color: Color(0xFFEF4444),
+                      ),
+                      label: const Text(
+                        'Logout',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 10,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0x33EF4444),
+                        side: const BorderSide(color: Color(0xFFEF4444)),
+                        padding: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
