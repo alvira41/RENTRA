@@ -38,8 +38,19 @@ class DashboardView extends StatefulWidget {
 
 class _DashboardViewState extends State<DashboardView> {
   late final KatalogController _katalog;
+  String _filter = 'Semua';
 
   List<_CarItem> get _cars => _katalog.katalog.map(_dariBaris).toList();
+
+  List<String> get _filters => [
+    'Semua',
+    for (final k in _katalog.categories)
+      if (k['nama'] != null) k['nama']!.toString(),
+  ];
+
+  List<_CarItem> get _tampil => _filter == 'Semua'
+      ? _cars
+      : _cars.where((c) => c.kategori == _filter).toList();
 
   _CarItem _dariBaris(Map<String, dynamic> row) {
     final kategori = row['category'] as Map?;
@@ -61,6 +72,7 @@ class _DashboardViewState extends State<DashboardView> {
   }
 
   Future<void> _muat() async {
+    await _katalog.loadCategories();
     final ok = await _katalog.loadKatalog();
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -219,14 +231,35 @@ class _DashboardViewState extends State<DashboardView> {
                   ),
                 ),
               ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(sidePadding, 0, sidePadding, 8),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final f in _filters)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: _FilterChip(
+                            label: f,
+                            selected: _filter == f,
+                            onTap: () => setState(() => _filter = f),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
               Expanded(
                 child: ListenableBuilder(
                   listenable: _katalog,
-                  builder: (context, _) => _cars.isEmpty
-                      ? const Center(
+                  builder: (context, _) => _tampil.isEmpty
+                      ? Center(
                           child: Text(
-                            'Belum ada mobil di katalog',
-                            style: TextStyle(
+                            _filter == 'Semua'
+                                ? 'Belum ada mobil di katalog'
+                                : 'Belum ada mobil untuk kategori ini',
+                            style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
                             ),
@@ -239,11 +272,11 @@ class _DashboardViewState extends State<DashboardView> {
                             sidePadding,
                             16,
                           ),
-                          itemCount: _cars.length,
+                          itemCount: _tampil.length,
                           separatorBuilder: (context, index) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
-                            final item = _cars[index];
+                            final item = _tampil[index];
                             return _CarCard(
                               item: item,
                               onEdit: () => Navigator.of(context).pushNamed(
@@ -436,6 +469,45 @@ class _MiniIconButton extends StatelessWidget {
           border: Border.all(color: const Color(0x80FFFFFF)),
         ),
         child: Icon(icon, size: 13, color: AppColors.textPrimary),
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 78,
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.button : const Color(0x26FFFFFF),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.button : const Color(0x40FFFFFF),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? const Color(0xFF111827) : AppColors.textPrimary,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }

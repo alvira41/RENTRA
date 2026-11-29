@@ -114,7 +114,10 @@ class _PaymentViewState extends State<PaymentView> {
                           child: SizedBox(
                             width: width * 0.5,
                             height: width * 0.5,
-                            child: CustomPaint(painter: _QrPainter()),
+                            child: Image.asset(
+                              'assets/images/qris.png',
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -208,49 +211,4 @@ class _PaymentViewState extends State<PaymentView> {
       ),
     );
   }
-}
-
-class _QrPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    const n = 25;
-    final cell = size.width / n;
-    final hitam = Paint()..color = Colors.black;
-    final putih = Paint()..color = Colors.white;
-
-    bool pojok(int x, int y) =>
-        (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
-
-    for (var y = 0; y < n; y++) {
-      for (var x = 0; x < n; x++) {
-        if (pojok(x, y)) continue;
-        final h = (x * 73856093) ^ (y * 19349663) ^ 0x5bd1e995;
-        if ((h & 7) < 4) {
-          canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), hitam);
-        }
-      }
-    }
-
-    void kotak(int ox, int oy) {
-      canvas.drawRect(
-        Rect.fromLTWH(ox * cell, oy * cell, 7 * cell, 7 * cell),
-        hitam,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH((ox + 1) * cell, (oy + 1) * cell, 5 * cell, 5 * cell),
-        putih,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH((ox + 2) * cell, (oy + 2) * cell, 3 * cell, 3 * cell),
-        hitam,
-      );
-    }
-
-    kotak(0, 0);
-    kotak(n - 7, 0);
-    kotak(0, n - 7);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -16,6 +16,7 @@ class DashboardMitraView extends StatefulWidget {
 class _DashboardMitraViewState extends State<DashboardMitraView> {
   late final KatalogController _katalog;
   bool _siap = false;
+  String _filter = 'Semua';
 
   @override
   void initState() {
@@ -44,6 +45,19 @@ class _DashboardMitraViewState extends State<DashboardMitraView> {
 
   MitraMobilData _tampilan(Map<String, dynamic> row) =>
       MitraMobilData.fromKatalogMitra(row);
+
+  List<String> get _filters => [
+    'Semua',
+    for (final k in _katalog.categories)
+      if (k['nama'] != null) k['nama']!.toString(),
+  ];
+
+  List<Map<String, dynamic>> get _tampil {
+    if (_filter == 'Semua') return _katalog.katalogMitra;
+    return _katalog.katalogMitra
+        .where((row) => _tampilan(row).kategori == _filter)
+        .toList();
+  }
 
   Future<void> _edit(Map<String, dynamic> row) async {
     final diubah = await Navigator.push<bool>(
@@ -76,10 +90,7 @@ class _DashboardMitraViewState extends State<DashboardMitraView> {
         ),
         content: Text(
           'Data $nama akan dihapus.',
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 11,
-          ),
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
         ),
         actions: [
           TextButton(
@@ -101,12 +112,15 @@ class _DashboardMitraViewState extends State<DashboardMitraView> {
     );
     if (ok != true || !mounted) return;
 
-    final berhasil = await _katalog
-        .deleteKatalogMitra((row['id_mobil_mitra'] as num).toInt());
+    final berhasil = await _katalog.deleteKatalogMitra(
+      (row['id_mobil_mitra'] as num).toInt(),
+    );
     if (!mounted) return;
-    _pesan(berhasil
-        ? 'Mobil dihapus'
-        : (_katalog.errorMessage ?? 'Gagal menghapus mobil'));
+    _pesan(
+      berhasil
+          ? 'Mobil dihapus'
+          : (_katalog.errorMessage ?? 'Gagal menghapus mobil'),
+    );
   }
 
   @override
@@ -114,70 +128,135 @@ class _DashboardMitraViewState extends State<DashboardMitraView> {
     return MitraPage(
       title: 'DASHBOARD MITRA',
       navIndex: 0,
-      child: ListenableBuilder(
-        listenable: _katalog,
-        builder: (context, _) {
-          if (!_siap) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final data = _katalog.katalogMitra;
-          if (data.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Belum ada mobil',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
+      child: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final f in _filters)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: _FilterChip(
+                      label: f,
+                      selected: _filter == f,
+                      onTap: () => setState(() => _filter = f),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  SmallButton(
-                    label: 'Muat ulang',
-                    icon: Icons.refresh,
-                    onTap: () {
-                      setState(() => _siap = false);
-                      _muat();
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _katalog,
+              builder: (context, _) {
+                if (!_siap) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final data = _tampil;
+                if (data.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _filter == 'Semua'
+                              ? 'Belum ada mobil'
+                              : 'Belum ada mobil untuk kategori ini',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SmallButton(
+                          label: 'Muat ulang',
+                          icon: Icons.refresh,
+                          onTap: () {
+                            setState(() => _siap = false);
+                            _muat();
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: _muat,
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: data.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final row = data[index];
+                      return MitraMobilCard(
+                        data: _tampilan(row),
+                        actions: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            SmallButton(
+                              label: 'Edit',
+                              icon: Icons.edit,
+                              onTap: () => _edit(row),
+                            ),
+                            const SizedBox(width: 6),
+                            SmallButton(
+                              label: 'Hapus',
+                              icon: Icons.delete_outline,
+                              color: const Color(0xFFEF4444),
+                              onTap: () => _hapus(row),
+                            ),
+                          ],
+                        ),
+                      );
                     },
-                  ),
-                ],
-              ),
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: _muat,
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: data.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final row = data[index];
-                return MitraMobilCard(
-                  data: _tampilan(row),
-                  actions: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      SmallButton(
-                        label: 'Edit',
-                        icon: Icons.edit,
-                        onTap: () => _edit(row),
-                      ),
-                      const SizedBox(width: 6),
-                      SmallButton(
-                        label: 'Hapus',
-                        icon: Icons.delete_outline,
-                        color: const Color(0xFFEF4444),
-                        onTap: () => _hapus(row),
-                      ),
-                    ],
                   ),
                 );
               },
             ),
-          );
-        },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 78,
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.button : const Color(0x26FFFFFF),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.button : const Color(0x40FFFFFF),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? const Color(0xFF111827) : AppColors.textPrimary,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
