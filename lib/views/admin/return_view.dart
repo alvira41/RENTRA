@@ -20,6 +20,8 @@ class _ReturnItem {
     required this.image,
     required this.status,
     required this.denda,
+    required this.kembali,
+    required this.tarifDenda,
     required this.selesai,
   });
 
@@ -35,7 +37,40 @@ class _ReturnItem {
   final String image;
   final String status;
   final num denda;
+  final DateTime? kembali;
+  final num tarifDenda;
   final bool selesai;
+}
+
+int _hariTelat(_ReturnItem item, DateTime aktual) {
+  if (item.kembali == null) return 0;
+  final hari = DateTime(aktual.year, aktual.month, aktual.day)
+      .difference(item.kembali!)
+      .inDays;
+  return hari > 0 ? hari : 0;
+}
+
+num _dendaItem(_ReturnItem item, DateTime aktual, num? tarifOverride) {
+  if (item.selesai) return item.denda;
+  final tarif = tarifOverride ?? item.tarifDenda;
+  return _hariTelat(item, aktual) * tarif;
+}
+
+String _labelDendaCard(_ReturnItem item, DateTime aktual, num? tarifOverride) {
+  if (item.selesai) {
+    return item.denda > 0
+        ? 'Denda\n${Formatter.rupiah(item.denda)}'
+        : 'Tanpa denda';
+  }
+  if (item.kembali == null) return 'Belum ada tanggal';
+  final hari = _hariTelat(item, aktual);
+  if (hari == 0) return 'Belum denda';
+  return 'Telat $hari hr\n${Formatter.rupiah(_dendaItem(item, aktual, tarifOverride))}';
+}
+
+Color _warnaDenda(_ReturnItem item, DateTime aktual) {
+  final ada = item.selesai ? item.denda > 0 : _hariTelat(item, aktual) > 0;
+  return ada ? const Color(0xFFFBBF24) : const Color(0xFF4ADE80);
 }
 
 class ReturnView extends StatefulWidget {
@@ -111,14 +146,12 @@ class _ReturnViewState extends State<ReturnView> {
     final ongoing = List<Map<String, dynamic>>.from(_order.orders);
     final confirmedOk = await _order.loadAllOrders(status: 'confirmed');
     final confirmed = List<Map<String, dynamic>>.from(_order.orders);
-    final completedOk = await _order.loadAllOrders(status: 'completed');
     if (!mounted) return;
-    final completed = List<Map<String, dynamic>>.from(_order.orders);
-    final semua = [...ongoing, ...confirmed, ...completed];
+    final semua = [...ongoing, ...confirmed];
     setState(() {
       _items = semua.expand(_dariOrder).toList();
     });
-    if (!ongoingOk || !confirmedOk || !completedOk) {
+    if (!ongoingOk || !confirmedOk) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_order.errorMessage ?? 'Gagal memuat pesanan aktif'),
@@ -129,11 +162,7 @@ class _ReturnViewState extends State<ReturnView> {
 
   List<_ReturnItem> _dariOrder(Map<String, dynamic> row) {
     final status = row['status']?.toString() ?? '';
-    if (status != 'confirmed' &&
-        status != 'ongoing' &&
-        status != 'completed') {
-      return [];
-    }
+    if (status != 'confirmed' && status != 'ongoing') return [];
 
     final user = Formatter.map(row['user']);
     final details = Formatter.rows(row['order_details']);
@@ -142,10 +171,14 @@ class _ReturnViewState extends State<ReturnView> {
       final katalog = Formatter.map(detail['katalog']);
       final mulai = DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '');
       final kembali = DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '');
-      final denda = Formatter.rows(detail['denda']).fold<num>(
-            0,
-            (jumlah, d) => jumlah + ((d['total_denda'] as num?) ?? 0),
-          );
+      final dendaRows = Formatter.rows(detail['denda']);
+      final denda = dendaRows.fold<num>(
+        0,
+        (jumlah, d) => jumlah + ((d['total_denda'] as num?) ?? 0),
+      );
+      final tarifTersimpan = dendaRows.isEmpty
+          ? null
+          : (dendaRows.first['denda_per_hari'] as num?);
       return _ReturnItem(
         idOrder: (row['id_order'] as num?)?.toInt() ?? 0,
         idOrderDetail: (detail['id_order_details'] as num?)?.toInt() ?? 0,
@@ -159,6 +192,8 @@ class _ReturnViewState extends State<ReturnView> {
         image: katalog?['image']?.toString() ?? '',
         status: status,
         denda: denda,
+        kembali: kembali,
+        tarifDenda: tarifTersimpan ?? (katalog?['price'] as num?) ?? 0,
         selesai: status == 'completed',
       );
     }).toList();
@@ -235,7 +270,7 @@ class _ReturnViewState extends State<ReturnView> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final sidePadding = width * 0.06;
-    final totalDenda = _items.fold<num>(0, (jumlah, item) => jumlah + item.denda);
+    final tarifOverride = num.tryParse(_dendaController.text.trim());
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -335,17 +370,6 @@ class _ReturnViewState extends State<ReturnView> {
                                     fontSize: 9,
                                   ),
                                 ),
-                                if (totalDenda > 0)
-                                  Text(
-                                    'Denda : ${Formatter.rupiah(totalDenda)}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color(0xFFFBBF24),
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
                               ],
                             ),
                           ),
@@ -358,6 +382,7 @@ class _ReturnViewState extends State<ReturnView> {
                           child: TextField(
                             controller: _dendaController,
                             keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
                             style: const TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 9,
@@ -421,6 +446,8 @@ class _ReturnViewState extends State<ReturnView> {
                                 return _ReturnCard(
                                   item: item,
                                   checked: _selected.contains(item.idOrderDetail),
+                                  tanggal: _tanggal,
+                                  tarifOverride: tarifOverride,
                                   onToggle: () => _toggle(item),
                                 );
                               },
@@ -463,16 +490,22 @@ class _ReturnCard extends StatelessWidget {
   const _ReturnCard({
     required this.item,
     required this.checked,
+    required this.tanggal,
+    required this.tarifOverride,
     required this.onToggle,
   });
 
   final _ReturnItem item;
   final bool checked;
+  final DateTime tanggal;
+  final num? tarifOverride;
   final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     final imageWidth = MediaQuery.of(context).size.width * 0.28;
+    final labelDenda = _labelDendaCard(item, tanggal, tarifOverride);
+    final warnaDenda = _warnaDenda(item, tanggal);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -495,24 +528,54 @@ class _ReturnCard extends StatelessWidget {
           children: [
             SizedBox(
               width: imageWidth,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: 1.5,
-                  child: item.image.isEmpty
-                      ? Image.asset(
-                          'assets/images/car1.png',
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(color: const Color(0xFF1F2937)),
-                        )
-                      : Image.network(
-                          item.image,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(color: const Color(0xFF1F2937)),
-                        ),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: AspectRatio(
+                      aspectRatio: 1.5,
+                      child: item.image.isEmpty
+                          ? Image.asset(
+                              'assets/images/car1.png',
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(color: const Color(0xFF1F2937)),
+                            )
+                          : Image.network(
+                              item.image,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(color: const Color(0xFF1F2937)),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xB30F172A),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: const Color(0x66FFFFFF)),
+                    ),
+                    child: Text(
+                      labelDenda,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: warnaDenda,
+                        fontSize: 7,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 10),
@@ -540,11 +603,6 @@ class _ReturnCard extends StatelessWidget {
                   _DetailLine(label: 'No telepon', value: item.phone),
                   _DetailLine(label: 'Tanggal sewa', value: item.startDate),
                   _DetailLine(label: 'Tanggal kembali', value: item.endDate),
-                  if (item.denda > 0)
-                    _DetailLine(
-                      label: 'Denda',
-                      value: Formatter.rupiah(item.denda),
-                    ),
                   const Text(
                     'Harga tidak termasuk BBM',
                     style: TextStyle(

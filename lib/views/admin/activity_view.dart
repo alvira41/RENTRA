@@ -48,12 +48,26 @@ class _ActivityEvent {
     required this.waktu,
     required this.item,
     required this.status,
+    required this.urutan,
   });
 
   final String label;
   final DateTime? waktu;
   final _ActivityItem item;
   final String status;
+  final int urutan;
+}
+
+class _ActivityGroup {
+  const _ActivityGroup({
+    required this.status,
+    required this.label,
+    required this.events,
+  });
+
+  final String status;
+  final String label;
+  final List<_ActivityEvent> events;
 }
 
 class ActivityView extends StatefulWidget {
@@ -66,15 +80,20 @@ class ActivityView extends StatefulWidget {
 class _ActivityViewState extends State<ActivityView> {
   late final OrderController _order;
   DateTime? _tanggalDipilih;
+  String? _filterAktivitas;
   Timer? _refreshTimer;
   bool _sibuk = false;
 
   List<_ActivityEvent> get _events {
     final semua = _order.orders.expand(_eventsDariOrder).toList();
     semua.sort((a, b) {
-      if (a.waktu == null) return 1;
-      if (b.waktu == null) return -1;
-      return b.waktu!.compareTo(a.waktu!);
+      final wa = a.waktu;
+      final wb = b.waktu;
+      if (wa == null && wb == null) return b.urutan.compareTo(a.urutan);
+      if (wa == null) return 1;
+      if (wb == null) return -1;
+      final beda = wb.compareTo(wa);
+      return beda != 0 ? beda : b.urutan.compareTo(a.urutan);
     });
     final pilih = _tanggalDipilih;
     if (pilih == null) return semua;
@@ -86,16 +105,63 @@ class _ActivityViewState extends State<ActivityView> {
     }).toList();
   }
 
+  List<_ActivityGroup> _grup(List<_ActivityEvent> events) {
+    final label = {
+      'ongoing': 'Sedang Disewa',
+      'confirmed': 'Dikonfirmasi',
+      'completed': 'Selesai',
+      'pending': 'Menunggu Konfirmasi',
+      'rejected': 'Ditolak',
+      'cancelled': 'Dibatalkan',
+      'crud': 'CRUD',
+    };
+    final urutan = {
+      'pending': 0,
+      'confirmed': 1,
+      'ongoing': 2,
+      'completed': 3,
+      'rejected': 3,
+      'cancelled': 3,
+      'crud': 4,
+    };
+    final grup = label.entries
+        .map(
+          (e) => _ActivityGroup(
+            status: e.key,
+            label: e.value,
+            events: events.where((event) => event.status == e.key).toList(),
+          ),
+        )
+        .where((group) => group.events.isNotEmpty)
+        .toList();
+    grup.sort((a, b) {
+      final wa = a.events.first.waktu;
+      final wb = b.events.first.waktu;
+      if (wa == null && wb == null) {
+        return (urutan[b.status] ?? 0).compareTo(urutan[a.status] ?? 0);
+      }
+      if (wa == null) return 1;
+      if (wb == null) return -1;
+      final beda = wb.compareTo(wa);
+      return beda != 0
+          ? beda
+          : (urutan[b.status] ?? 0).compareTo(urutan[a.status] ?? 0);
+    });
+    return grup;
+  }
+
   List<_ActivityEvent> _eventsDariOrder(Map<String, dynamic> row) {
     final item = _dariBaris(row);
     final status = item.status;
     final dibuat = DateTime.tryParse(row['created_at']?.toString() ?? '');
+    final diperbarui = DateTime.tryParse(row['updated_at']?.toString() ?? '');
     final events = <_ActivityEvent>[
       _ActivityEvent(
         label: 'Menunggu Konfirmasi',
         waktu: dibuat,
         item: item,
         status: 'pending',
+        urutan: 0,
       ),
     ];
     switch (status) {
@@ -105,6 +171,7 @@ class _ActivityViewState extends State<ActivityView> {
           waktu: dibuat,
           item: item,
           status: status,
+          urutan: 1,
         ));
       case 'ongoing':
         events
@@ -113,12 +180,14 @@ class _ActivityViewState extends State<ActivityView> {
             waktu: dibuat,
             item: item,
             status: 'confirmed',
+            urutan: 1,
           ))
           ..add(_ActivityEvent(
             label: 'Sedang Disewa',
             waktu: dibuat,
             item: item,
             status: status,
+            urutan: 2,
           ));
       case 'completed':
         events
@@ -127,18 +196,21 @@ class _ActivityViewState extends State<ActivityView> {
             waktu: dibuat,
             item: item,
             status: 'confirmed',
+            urutan: 1,
           ))
           ..add(_ActivityEvent(
             label: 'Sedang Disewa',
             waktu: dibuat,
             item: item,
             status: 'ongoing',
+            urutan: 2,
           ))
           ..add(_ActivityEvent(
             label: 'Selesai',
             waktu: _tanggalKembaliAktual(row) ?? dibuat,
             item: item,
             status: status,
+            urutan: 3,
           ));
       case 'rejected':
         events.add(_ActivityEvent(
@@ -146,6 +218,7 @@ class _ActivityViewState extends State<ActivityView> {
           waktu: dibuat,
           item: item,
           status: status,
+          urutan: 3,
         ));
       case 'cancelled':
         events.add(_ActivityEvent(
@@ -153,7 +226,26 @@ class _ActivityViewState extends State<ActivityView> {
           waktu: dibuat,
           item: item,
           status: status,
+          urutan: 3,
         ));
+    }
+    if (dibuat != null) {
+      events.add(_ActivityEvent(
+        label: 'Dibuat',
+        waktu: dibuat,
+        item: item,
+        status: 'crud',
+        urutan: 0,
+      ));
+    }
+    if (diperbarui != null && diperbarui != dibuat) {
+      events.add(_ActivityEvent(
+        label: 'Diperbarui',
+        waktu: diperbarui,
+        item: item,
+        status: 'crud',
+        urutan: 1,
+      ));
     }
     return events;
   }
@@ -264,10 +356,16 @@ class _ActivityViewState extends State<ActivityView> {
   String _angka(String key) =>
       (_order.stats[key]?.toString() ?? '0').padLeft(3, '0');
 
+  int _hitungFilter(List<_ActivityEvent> events, String? status) => status == null
+      ? events.length
+      : events.where((event) => event.status == status).length;
+
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final layar = MediaQuery.of(context).size;
+    final width = layar.width;
     final sidePadding = width * 0.06;
+    final tinggiKosong = layar.height * 0.42;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -281,7 +379,23 @@ class _ActivityViewState extends State<ActivityView> {
           child: ListenableBuilder(
             listenable: _order,
             builder: (context, _) {
-              final events = _events;
+              final semuaEvents = _events;
+              final events = _filterAktivitas == null
+                  ? semuaEvents
+                  : semuaEvents
+                      .where((e) => e.status == _filterAktivitas)
+                      .toList();
+              final grup = _grup(events);
+              final daftarFilter = <MapEntry<String, String?>>[
+                const MapEntry('Semua', null),
+                const MapEntry('Sedang Disewa', 'ongoing'),
+                const MapEntry('Dikonfirmasi', 'confirmed'),
+                const MapEntry('Selesai', 'completed'),
+                const MapEntry('Menunggu', 'pending'),
+                const MapEntry('Ditolak', 'rejected'),
+                const MapEntry('Dibatalkan', 'cancelled'),
+                const MapEntry('CRUD', 'crud'),
+              ];
               return SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 16),
                 child: Column(
@@ -377,41 +491,70 @@ class _ActivityViewState extends State<ActivityView> {
                         fontSize: 9,
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final filter in daftarFilter)
+                          _FilterChip(
+                            label:
+                                '${filter.key} (${_hitungFilter(semuaEvents, filter.value)})',
+                            selected: _filterAktivitas == filter.value,
+                            color: filter.value == null
+                                ? AppColors.textPrimary
+                                : _warnaStatus(filter.value!),
+                            onTap: () => setState(
+                              () => _filterAktivitas = filter.value,
+                            ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                     if (_order.isLoading && events.isEmpty)
                       const Center(child: CircularProgressIndicator())
                     else if (events.isEmpty)
-                      Center(
-                        child: Text(
-                          _tanggalDipilih == null
-                              ? 'Belum ada aktivitas'
-                              : 'Belum ada aktivitas pada ${_today()}',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 11,
+                      SizedBox(
+                        height: tinggiKosong,
+                        child: Center(
+                          child: Text(
+                            _tanggalDipilih == null
+                                ? 'Belum ada aktivitas'
+                                : 'Belum ada aktivitas pada ${_today()}',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                       )
                     else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: events.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final event = events[index];
-                          return _ActivityCard(
-                            item: event.item,
-                            label: event.label,
-                            status: event.status,
-                            waktu: event.waktu,
-                            onProof: () => Navigator.of(context).pushNamed(
-                              AppRoutes.adminPaymentProof,
-                              arguments: event.item.idOrder,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final group in grup) ...[
+                            _ActivitySectionHeader(
+                              label: group.label,
+                              jumlah: group.events.length,
+                              color: _warnaStatus(group.status),
                             ),
-                          );
-                        },
+                            for (var i = 0; i < group.events.length; i++) ...[
+                              _ActivityCard(
+                                item: group.events[i].item,
+                                label: group.events[i].label,
+                                status: group.events[i].status,
+                                waktu: group.events[i].waktu,
+                                onProof: () => Navigator.of(context).pushNamed(
+                                  AppRoutes.adminPaymentProof,
+                                  arguments: group.events[i].item.idOrder,
+                                ),
+                              ),
+                              if (i < group.events.length - 1)
+                                const SizedBox(height: 12),
+                            ],
+                            const SizedBox(height: 12),
+                          ],
+                        ],
                       ),
                   ],
                 ),
@@ -419,6 +562,97 @@ class _ActivityViewState extends State<ActivityView> {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0x333B82F6) : const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: selected ? color : const Color(0x40FFFFFF)),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? color : AppColors.textSecondary,
+            fontSize: 9,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Color _warnaStatus(String status) => switch (status) {
+      'completed' => const Color(0xFF4ADE80),
+      'rejected' || 'cancelled' => const Color(0xFFEF4444),
+      'ongoing' || 'confirmed' => const Color(0xFF60A5FA),
+      'crud' => const Color(0xFFC084FC),
+      _ => const Color(0xFFFB923C),
+    };
+
+class _ActivitySectionHeader extends StatelessWidget {
+  const _ActivitySectionHeader({
+    required this.label,
+    required this.jumlah,
+    required this.color,
+  });
+
+  final String label;
+  final int jumlah;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Text(
+            '$jumlah aktivitas',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 9,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -504,20 +738,7 @@ class _ActivityCard extends StatelessWidget {
   final DateTime? waktu;
   final VoidCallback onProof;
 
-  Color _statusColor() {
-    switch (status) {
-      case 'completed':
-        return const Color(0xFF4ADE80);
-      case 'rejected':
-      case 'cancelled':
-        return const Color(0xFFEF4444);
-      case 'ongoing':
-      case 'confirmed':
-        return const Color(0xFF60A5FA);
-      default:
-        return const Color(0xFFFB923C);
-    }
-  }
+  Color _statusColor() => _warnaStatus(status);
 
   @override
   Widget build(BuildContext context) {
