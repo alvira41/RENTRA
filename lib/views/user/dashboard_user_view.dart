@@ -264,7 +264,6 @@ class _UserCarCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 if (mobil.kategori.isNotEmpty)
                   _line('Kategori', mobil.kategori),
-                _line('Stok', '${mobil.stok}'),
                 const SizedBox(height: 4),
                 const Text(
                   'Harga tidak termasuk BBM',

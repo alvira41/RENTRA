@@ -73,7 +73,7 @@ class MitraMobilData {
       foto: _isi(row, const ['image', 'gambar', 'foto']).isEmpty
           ? null
           : _isi(row, const ['image', 'gambar', 'foto']),
-      status: stok > 0 ? 'Tersedia' : 'Habis',
+      status: 'Tersedia',
     );
   }
 
