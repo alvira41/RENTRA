@@ -3,31 +3,11 @@ import '../../controllers/katalog_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
 import '../../core/routes/app_routes.dart';
-import '../../core/utils/formatter.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
+import '../widgets/mitra_mobil_card.dart';
 import '../widgets/rentra_scaffold.dart';
 import 'profile_view.dart';
-
-class _CarItem {
-  const _CarItem({
-    required this.id,
-    required this.name,
-    required this.kategori,
-    required this.stok,
-    required this.price,
-    required this.image,
-  });
-
-  final int id;
-  final String name;
-  final String kategori;
-  final int stok;
-  final String price;
-  final String image;
-
-  bool get available => stok > 0;
-}
 
 class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
@@ -40,28 +20,17 @@ class _DashboardViewState extends State<DashboardView> {
   late final KatalogController _katalog;
   String _filter = 'Semua';
 
-  List<_CarItem> get _cars => _katalog.katalog.map(_dariBaris).toList();
-
   List<String> get _filters => [
     'Semua',
     for (final k in _katalog.categories)
       if (k['nama'] != null) k['nama']!.toString(),
   ];
 
-  List<_CarItem> get _tampil => _filter == 'Semua'
-      ? _cars
-      : _cars.where((c) => c.kategori == _filter).toList();
-
-  _CarItem _dariBaris(Map<String, dynamic> row) {
-    final kategori = row['category'] as Map?;
-    return _CarItem(
-      id: (row['id_mobil'] as num?)?.toInt() ?? 0,
-      name: row['nama_mobil']?.toString() ?? '-',
-      kategori: kategori?['nama']?.toString() ?? '-',
-      stok: (row['total_stock'] as num?)?.toInt() ?? 0,
-      price: Formatter.rupiah(row['price'] as num?),
-      image: row['image']?.toString() ?? '',
-    );
+  List<Map<String, dynamic>> get _tampil {
+    if (_filter == 'Semua') return _katalog.katalog;
+    return _katalog.katalog
+        .where((row) => MitraMobilData.fromKatalog(row).kategori == _filter)
+        .toList();
   }
 
   @override
@@ -89,7 +58,9 @@ class _DashboardViewState extends State<DashboardView> {
     ).push(MaterialPageRoute(builder: (_) => const ProfileView()));
   }
 
-  Future<void> _confirmDelete(_CarItem item) async {
+  Future<void> _confirmDelete(Map<String, dynamic> row) async {
+    final nama = row['nama_mobil']?.toString() ?? 'mobil ini';
+    final id = (row['id_mobil'] as num?)?.toInt() ?? 0;
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: Colors.black54,
@@ -108,7 +79,7 @@ class _DashboardViewState extends State<DashboardView> {
           ),
         ),
         content: Text(
-          'Data ${item.name} akan dihapus dari katalog.',
+          'Data $nama akan dihapus dari katalog.',
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
         ),
         actions: [
@@ -132,7 +103,7 @@ class _DashboardViewState extends State<DashboardView> {
 
     if (confirmed != true || !mounted) return;
 
-    final ok = await _katalog.deleteKatalog(item.id);
+    final ok = await _katalog.deleteKatalog(id);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -276,14 +247,31 @@ class _DashboardViewState extends State<DashboardView> {
                           separatorBuilder: (context, index) =>
                               const SizedBox(height: 12),
                           itemBuilder: (context, index) {
-                            final item = _tampil[index];
-                            return _CarCard(
-                              item: item,
-                              onEdit: () => Navigator.of(context).pushNamed(
-                                AppRoutes.adminEditCar,
-                                arguments: item.id,
+                            final row = _tampil[index];
+                            final id = (row['id_mobil'] as num?)?.toInt() ?? 0;
+                            return MitraMobilCard(
+                              data: MitraMobilData.fromKatalog(row),
+                              actions: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  SmallButton(
+                                    label: 'Edit',
+                                    icon: Icons.edit,
+                                    onTap: () =>
+                                        Navigator.of(context).pushNamed(
+                                      AppRoutes.adminEditCar,
+                                      arguments: id,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  SmallButton(
+                                    label: 'Hapus',
+                                    icon: Icons.delete_outline,
+                                    color: const Color(0xFFEF4444),
+                                    onTap: () => _confirmDelete(row),
+                                  ),
+                                ],
                               ),
-                              onDelete: () => _confirmDelete(item),
                             );
                           },
                         ),
@@ -292,183 +280,6 @@ class _DashboardViewState extends State<DashboardView> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _CarCard extends StatelessWidget {
-  const _CarCard({
-    required this.item,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final _CarItem item;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final imageWidth = MediaQuery.of(context).size.width * 0.26;
-
-    return GlassCard(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: imageWidth,
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: AspectRatio(
-                    aspectRatio: 1.5,
-                    child: item.image.isEmpty
-                        ? Image.asset(
-                            'assets/images/car1.png',
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(color: const Color(0xFF1F2937)),
-                          )
-                        : Image.network(
-                            item.image,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(color: const Color(0xFF1F2937)),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _StatusChip(available: item.available),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _MiniIconButton(icon: Icons.edit_outlined, onTap: onEdit),
-                    const SizedBox(width: 8),
-                    _MiniIconButton(
-                      icon: Icons.delete_outline,
-                      onTap: onDelete,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                _DetailLine(label: 'Kategori', value: item.kategori),
-                _DetailLine(label: 'Stok', value: '${item.stok}'),
-                const SizedBox(height: 4),
-                const Text(
-                  'Harga tidak termasuk BBM',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 8),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  item.price,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailLine extends StatelessWidget {
-  const _DetailLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      '$label : $value',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 9,
-        height: 1.4,
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.available});
-
-  final bool available;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = available ? const Color(0xFF4ADE80) : const Color(0xFF60A5FA);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withAlpha(40),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        available ? 'Tersedia' : 'Disewa',
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniIconButton extends StatelessWidget {
-  const _MiniIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0x80FFFFFF)),
-        ),
-        child: Icon(icon, size: 13, color: AppColors.textPrimary),
       ),
     );
   }

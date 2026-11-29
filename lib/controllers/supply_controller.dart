@@ -26,10 +26,13 @@ class SupplyController extends BaseController {
   /// Admin mengajukan supply ke mitra.
   Future<bool> createSupply({
     required String idMitra,
+    required int idOrder,
     required DateTime tanggalSupply,
     DateTime? tanggalKembali,
-    int? idOrder,
   }) {
+    if (idOrder <= 0) {
+      return Future.value(setError('Pilih order pelanggan terlebih dahulu'));
+    }
     if (tanggalKembali != null && tanggalKembali.isBefore(tanggalSupply)) {
       return Future.value(setError('Tanggal kembali tidak boleh sebelum tanggal supply'));
     }

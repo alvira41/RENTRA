@@ -45,19 +45,20 @@ class SupplyService {
 
   Future<Row> createSupply({
     required String idMitra,
+    required int idOrder,
     required String tanggalSupply, // 'yyyy-MM-dd'
     String? tanggalKembali,
-    int? idOrder,
   }) async {
     final idAdmin = await _idAdmin();
-    return await _db.from('supply').insert({
+    final data = <String, dynamic>{
       'id_admin': idAdmin,
       'id_mitra': idMitra,
       'id_order': idOrder,
       'tanggal_supply': tanggalSupply,
-      'tanggal_kembali': tanggalKembali,
       'status': 'pending',
-    }).select(_select).single();
+    };
+    if (tanggalKembali != null) data['tanggal_kembali'] = tanggalKembali;
+    return await _db.from('supply').insert(data).select(_select).single();
   }
 
   Future<void> updateSupply(int idSupply, Row data) async =>
@@ -71,7 +72,7 @@ class SupplyService {
       {required String idMitra}) async {
     final row = await _db
         .from('supply')
-        .select('status')
+        .select('status, id_order')
         .eq('id_supply', idSupply)
         .eq('id_mitra', idMitra)
         .maybeSingle();
@@ -85,5 +86,15 @@ class SupplyService {
         .update({'status': status})
         .eq('id_supply', idSupply)
         .eq('id_mitra', idMitra);
+    if (status == 'approved') {
+      final idOrder = (row['id_order'] as num?)?.toInt();
+      if (idOrder != null) {
+        await _db
+            .from('orders')
+            .update({'status': 'confirmed'})
+            .eq('id_order', idOrder)
+            .eq('status', 'pending');
+      }
+    }
   }
 }

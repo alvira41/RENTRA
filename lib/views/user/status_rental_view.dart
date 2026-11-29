@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../controllers/order_controller.dart';
@@ -43,6 +44,8 @@ class StatusRentalView extends StatefulWidget {
 class _StatusRentalViewState extends State<StatusRentalView> {
   late final OrderController _order;
   final Map<String, Future<String?>> _buktiFutures = {};
+  Timer? _refreshTimer;
+  bool _sibuk = false;
 
   List<_Rental> get _rentals => _order.orders.map(_dariBaris).toList();
 
@@ -51,14 +54,30 @@ class _StatusRentalViewState extends State<StatusRentalView> {
     super.initState();
     _order = AppControllers.of(context).order;
     _muat();
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _muat(auto: true),
+    );
   }
 
-  Future<void> _muat() async {
-    final ok = await _order.loadMyOrders();
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_order.errorMessage ?? 'Gagal memuat rental')),
-      );
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _muat({bool auto = false}) async {
+    if (_sibuk) return;
+    _sibuk = true;
+    try {
+      final ok = await _order.loadMyOrders();
+      if (!ok && !auto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_order.errorMessage ?? 'Gagal memuat rental')),
+        );
+      }
+    } finally {
+      _sibuk = false;
     }
   }
 

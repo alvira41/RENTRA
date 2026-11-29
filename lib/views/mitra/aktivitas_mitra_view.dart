@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../controllers/supply_controller.dart';
 import '../../core/controllers/app_controllers.dart';
@@ -17,6 +19,8 @@ class _AktivitasMitraViewState extends State<AktivitasMitraView> {
   late final SupplyController _supply;
   late final String? _idMitra;
   bool _loading = true;
+  Timer? _refreshTimer;
+  bool _sibuk = false;
 
   @override
   void initState() {
@@ -25,19 +29,31 @@ class _AktivitasMitraViewState extends State<AktivitasMitraView> {
     _supply = controllers.supply;
     _idMitra = controllers.auth.idMitra;
     _muat();
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _muat(auto: true),
+    );
   }
 
-  Future<void> _muat() async {
-    final ok = await _supply.loadSupplies(idMitra: _idMitra);
-    if (!mounted) return;
-    setState(() => _loading = false);
-    if (!ok) _pesan(_supply.errorMessage ?? 'Gagal memuat aktivitas');
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
-  Future<void> _kembalikan(int id) async {
-    final ok = await _supply.markReturned(id);
-    if (!mounted) return;
-    _pesan(ok ? 'Supply ditandai kembali' : _supply.errorMessage ?? 'Gagal');
+  Future<void> _muat({bool auto = false}) async {
+    if (_sibuk) return;
+    _sibuk = true;
+    try {
+      final ok = await _supply.loadSupplies(idMitra: _idMitra);
+      if (!mounted) return;
+      setState(() => _loading = false);
+      if (!ok && !auto) {
+        _pesan(_supply.errorMessage ?? 'Gagal memuat aktivitas');
+      }
+    } finally {
+      _sibuk = false;
+    }
   }
 
   void _pesan(String text) {
@@ -146,20 +162,14 @@ class _AktivitasMitraViewState extends State<AktivitasMitraView> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) =>
-                                        BuktiMitraView(idSupply: id),
+                                        BuktiMitraView(
+                                          idSupply: id,
+                                          supply: row,
+                                        ),
                                   ),
                                 ),
-                              ),
-                              if (status == 'approved') ...[
-                                const SizedBox(width: 6),
-                                SmallButton(
-                                  label: 'Kembalikan',
-                                  icon: Icons.assignment_return,
-                                  color: const Color(0xFF4ADE80),
-                                  onTap: () => _kembalikan(id),
-                                ),
-                              ],
-                            ],
+                               ),
+                             ],
                           ),
                         ],
                       ),

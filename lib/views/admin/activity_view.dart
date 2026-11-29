@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../controllers/order_controller.dart';
 import '../../core/constants/app_colors.dart';
@@ -40,6 +42,20 @@ class _ActivityItem {
   final num denda;
 }
 
+class _ActivityEvent {
+  const _ActivityEvent({
+    required this.label,
+    required this.waktu,
+    required this.item,
+    required this.status,
+  });
+
+  final String label;
+  final DateTime? waktu;
+  final _ActivityItem item;
+  final String status;
+}
+
 class ActivityView extends StatefulWidget {
   const ActivityView({super.key});
 
@@ -50,28 +66,108 @@ class ActivityView extends StatefulWidget {
 class _ActivityViewState extends State<ActivityView> {
   late final OrderController _order;
   DateTime? _tanggalDipilih;
+  Timer? _refreshTimer;
+  bool _sibuk = false;
 
-  List<_ActivityItem> get _items {
-    final semua = _order.orders.map(_dariBaris).toList();
+  List<_ActivityEvent> get _events {
+    final semua = _order.orders.expand(_eventsDariOrder).toList();
+    semua.sort((a, b) {
+      if (a.waktu == null) return 1;
+      if (b.waktu == null) return -1;
+      return b.waktu!.compareTo(a.waktu!);
+    });
     final pilih = _tanggalDipilih;
     if (pilih == null) return semua;
     final hari = DateTime(pilih.year, pilih.month, pilih.day);
-    return semua.where((item) {
-      final a = item.mulai == null
-          ? null
-          : DateTime(item.mulai!.year, item.mulai!.month, item.mulai!.day);
-      final b = item.kembali == null
-          ? null
-          : DateTime(
-              item.kembali!.year,
-              item.kembali!.month,
-              item.kembali!.day,
-            );
-      if (a == null && b == null) return false;
-      if (a == null) return b == hari;
-      if (b == null) return a == hari;
-      return !hari.isBefore(a) && !hari.isAfter(b);
+    return semua.where((event) {
+      final waktu = event.waktu;
+      if (waktu == null) return false;
+      return DateTime(waktu.year, waktu.month, waktu.day) == hari;
     }).toList();
+  }
+
+  List<_ActivityEvent> _eventsDariOrder(Map<String, dynamic> row) {
+    final item = _dariBaris(row);
+    final status = item.status;
+    final dibuat = DateTime.tryParse(row['created_at']?.toString() ?? '');
+    final events = <_ActivityEvent>[
+      _ActivityEvent(
+        label: 'Menunggu Konfirmasi',
+        waktu: dibuat,
+        item: item,
+        status: 'pending',
+      ),
+    ];
+    switch (status) {
+      case 'confirmed':
+        events.add(_ActivityEvent(
+          label: 'Dikonfirmasi',
+          waktu: dibuat,
+          item: item,
+          status: status,
+        ));
+      case 'ongoing':
+        events
+          ..add(_ActivityEvent(
+            label: 'Dikonfirmasi',
+            waktu: dibuat,
+            item: item,
+            status: 'confirmed',
+          ))
+          ..add(_ActivityEvent(
+            label: 'Sedang Disewa',
+            waktu: dibuat,
+            item: item,
+            status: status,
+          ));
+      case 'completed':
+        events
+          ..add(_ActivityEvent(
+            label: 'Dikonfirmasi',
+            waktu: dibuat,
+            item: item,
+            status: 'confirmed',
+          ))
+          ..add(_ActivityEvent(
+            label: 'Sedang Disewa',
+            waktu: dibuat,
+            item: item,
+            status: 'ongoing',
+          ))
+          ..add(_ActivityEvent(
+            label: 'Selesai',
+            waktu: _tanggalKembaliAktual(row) ?? dibuat,
+            item: item,
+            status: status,
+          ));
+      case 'rejected':
+        events.add(_ActivityEvent(
+          label: 'Ditolak',
+          waktu: dibuat,
+          item: item,
+          status: status,
+        ));
+      case 'cancelled':
+        events.add(_ActivityEvent(
+          label: 'Dibatalkan',
+          waktu: dibuat,
+          item: item,
+          status: status,
+        ));
+    }
+    return events;
+  }
+
+  DateTime? _tanggalKembaliAktual(Map<String, dynamic> row) {
+    for (final detail in Formatter.rows(row['order_details'])) {
+      for (final denda in Formatter.rows(detail['denda'])) {
+        final aktual = DateTime.tryParse(
+          denda['tanggal_kembali_aktual']?.toString() ?? '',
+        );
+        if (aktual != null) return aktual;
+      }
+    }
+    return null;
   }
 
   @override
@@ -79,20 +175,36 @@ class _ActivityViewState extends State<ActivityView> {
     super.initState();
     _order = AppControllers.of(context).order;
     _muat();
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _muat(auto: true),
+    );
   }
 
-  Future<void> _muat() async {
-    final hasil = await Future.wait([
-      _order.loadAllOrders(),
-      _order.loadDenda(),
-      _order.loadStats(),
-    ]);
-    if (!hasil.every((e) => e) && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_order.errorMessage ?? 'Gagal memuat aktivitas'),
-        ),
-      );
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _muat({bool auto = false}) async {
+    if (_sibuk) return;
+    _sibuk = true;
+    try {
+      final hasil = await Future.wait([
+        _order.loadAllOrders(),
+        _order.loadDenda(),
+        _order.loadStats(),
+      ]);
+      if (!hasil.every((e) => e) && !auto && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_order.errorMessage ?? 'Gagal memuat aktivitas'),
+          ),
+        );
+      }
+    } finally {
+      _sibuk = false;
     }
   }
 
@@ -169,7 +281,7 @@ class _ActivityViewState extends State<ActivityView> {
           child: ListenableBuilder(
             listenable: _order,
             builder: (context, _) {
-              final items = _items;
+              final events = _events;
               return SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(sidePadding, 16, sidePadding, 16),
                 child: Column(
@@ -266,9 +378,9 @@ class _ActivityViewState extends State<ActivityView> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    if (_order.isLoading && items.isEmpty)
+                    if (_order.isLoading && events.isEmpty)
                       const Center(child: CircularProgressIndicator())
-                    else if (items.isEmpty)
+                    else if (events.isEmpty)
                       Center(
                         child: Text(
                           _tanggalDipilih == null
@@ -284,16 +396,19 @@ class _ActivityViewState extends State<ActivityView> {
                       ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: items.length,
+                        itemCount: events.length,
                         separatorBuilder: (context, index) =>
                             const SizedBox(height: 12),
                         itemBuilder: (context, index) {
-                          final item = items[index];
+                          final event = events[index];
                           return _ActivityCard(
-                            item: item,
+                            item: event.item,
+                            label: event.label,
+                            status: event.status,
+                            waktu: event.waktu,
                             onProof: () => Navigator.of(context).pushNamed(
                               AppRoutes.adminPaymentProof,
-                              arguments: item.idOrder,
+                              arguments: event.item.idOrder,
                             ),
                           );
                         },
@@ -375,13 +490,22 @@ class _StatCard extends StatelessWidget {
 }
 
 class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({required this.item, required this.onProof});
+  const _ActivityCard({
+    required this.item,
+    required this.label,
+    required this.status,
+    required this.waktu,
+    required this.onProof,
+  });
 
   final _ActivityItem item;
+  final String label;
+  final String status;
+  final DateTime? waktu;
   final VoidCallback onProof;
 
   Color _statusColor() {
-    switch (item.status) {
+    switch (status) {
       case 'completed':
         return const Color(0xFF4ADE80);
       case 'rejected':
@@ -430,10 +554,10 @@ class _ActivityCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _Chip(
-                  label: Formatter.statusOrder(item.status),
+                  label: label,
                   color: statusColor,
                 ),
-                if (item.denda > 0) ...[
+                if (item.denda > 0 && status == 'completed') ...[
                   const SizedBox(height: 4),
                   _Chip(
                     label: 'Denda ${Formatter.rupiah(item.denda)}',
@@ -465,6 +589,7 @@ class _ActivityCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
+                _DetailLine(label: 'Waktu', value: Formatter.tanggal(waktu)),
                 _DetailLine(label: 'Kode', value: item.transactionCode),
                 _DetailLine(label: 'Nama', value: item.customer),
                 _DetailLine(label: 'No telepon', value: item.phone),

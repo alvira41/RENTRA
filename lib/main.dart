@@ -12,6 +12,8 @@ import 'views/admin/mitra_form_view.dart';
 import 'views/admin/order_view.dart';
 import 'views/admin/payment_proof_view.dart';
 import 'views/admin/return_view.dart';
+import 'views/admin/supply_order_view.dart';
+import 'views/admin/supply_status_view.dart';
 import 'views/admin/supply_view.dart';
 import 'views/auth/login_view.dart';
 import 'views/landing/landing_view.dart';
@@ -19,6 +21,7 @@ import 'views/splash/splash_view.dart';
 import 'views/mitra/dashboard_mitra_view.dart';
 import 'views/mitra/mitra_car_form_view.dart';
 import 'views/mitra/konfirmasi_supply_view.dart';
+import 'views/mitra/status_supply_view.dart';
 import 'views/mitra/bukti_mitra_view.dart';
 import 'views/mitra/aktivitas_mitra_view.dart';
 import 'views/auth/register_view.dart';
@@ -96,6 +99,13 @@ class RentraApp extends StatelessWidget {
         },
         AppRoutes.adminReturn: (context) => const ReturnView(),
         AppRoutes.adminSupply: (context) => const SupplyView(),
+        AppRoutes.adminSupplyStatus: (context) => const AdminSupplyStatusView(),
+        AppRoutes.adminSupplyOrder: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          return SupplyOrderView(
+            idMitra: args is String ? args : args?.toString() ?? '',
+          );
+        },
         AppRoutes.adminAddMitra: (context) => const MitraFormView(),
         AppRoutes.adminMitraDetail: (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
@@ -105,6 +115,7 @@ class RentraApp extends StatelessWidget {
         AppRoutes.mitraDashboard: (context) => const DashboardMitraView(),
         AppRoutes.mitraAddCar: (context) => const MitraCarFormView(),
         AppRoutes.mitraSupply: (context) => const KonfirmasiSupplyView(),
+        AppRoutes.mitraSupplyStatus: (context) => const StatusSupplyMitraView(),
         AppRoutes.mitraProof: (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
           final argsMap = args is Map ? args.cast<String, dynamic>() : null;

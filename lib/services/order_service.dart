@@ -265,6 +265,11 @@ class OrderService {
     if (dendaRows.isNotEmpty) await _db.from('denda').insert(dendaRows);
     await _adjustStock(back);
     await _db.from('orders').update({'status': 'completed'}).eq('id_order', idOrder);
+    await _db
+        .from('supply')
+        .update({'status': 'returned'})
+        .eq('id_order', idOrder)
+        .eq('status', 'approved');
   }
 
   /// Semua denda (admin) atau milik user (jika RLS membatasi).

@@ -40,7 +40,9 @@ abstract class BaseController extends ChangeNotifier {
     } on AuthException catch (e) {
       return setError(_translate(e.message));
     } on PostgrestException catch (e) {
-      return setError(_translate(e.message));
+      final detail = e.details?.toString().trim() ?? '';
+      final pesan = detail.isEmpty ? e.message : '${e.message}\n$detail';
+      return setError(_translate(pesan));
     } on StorageException catch (e) {
       return setError('Gagal mengunggah file: ${e.message}');
     } catch (e) {

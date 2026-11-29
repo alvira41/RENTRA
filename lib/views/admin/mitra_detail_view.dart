@@ -3,6 +3,7 @@ import '../../controllers/katalog_controller.dart';
 import '../../controllers/supply_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
+import '../../core/routes/app_routes.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/mitra_mobil_card.dart' show rupiah;
 import '../widgets/admin_bottom_bar.dart';
@@ -119,14 +120,13 @@ class _MitraDetailViewState extends State<MitraDetailView> {
       _pesan('Mitra tidak valid');
       return;
     }
-    final ok = await _supply.createSupply(
-      idMitra: idMitra,
-      tanggalSupply: DateTime.now(),
+    final hasil = await Navigator.of(context).pushNamed(
+      AppRoutes.adminSupplyOrder,
+      arguments: idMitra,
     );
-    if (!mounted) return;
-    _pesan(ok
-        ? 'Supply berhasil diajukan'
-        : _supply.errorMessage ?? 'Supply gagal diajukan');
+    if (!mounted || hasil != true) return;
+    await _supply.loadSupplies(idMitra: idMitra);
+    _pesan('Supply berhasil diajukan');
   }
 
   void _pesan(String text) {

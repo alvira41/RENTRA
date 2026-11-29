@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../admin/profile_view.dart';
-import '../mitra/aktivitas_mitra_view.dart';
 import '../mitra/dashboard_mitra_view.dart';
 import '../mitra/konfirmasi_supply_view.dart';
+import '../mitra/status_supply_view.dart';
 import '../mitra/mitra_car_form_view.dart';
 
 class MitraBottomBar extends StatelessWidget {
@@ -14,7 +14,7 @@ class MitraBottomBar extends StatelessWidget {
     Icons.home_rounded,
     Icons.info_outline_rounded,
     Icons.add_rounded,
-    Icons.edit_note_rounded,
+    Icons.local_shipping_outlined,
     Icons.person_outline_rounded,
   ];
 
@@ -32,9 +32,9 @@ class MitraBottomBar extends StatelessWidget {
     }
     final Widget page = i == 0
         ? const DashboardMitraView()
-        : i == 1
-            ? const KonfirmasiSupplyView()
-            : const AktivitasMitraView();
+            : i == 1
+                ? const KonfirmasiSupplyView()
+                : const StatusSupplyMitraView();
     Navigator.pushReplacement(
         context, MaterialPageRoute(builder: (_) => page));
   }

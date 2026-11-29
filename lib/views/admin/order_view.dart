@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../controllers/order_controller.dart';
 import '../../core/constants/app_colors.dart';
@@ -47,6 +49,8 @@ class OrderView extends StatefulWidget {
 
 class _OrderViewState extends State<OrderView> {
   late final OrderController _order;
+  Timer? _refreshTimer;
+  bool _sibuk = false;
 
   List<Map<String, dynamic>> _rows = [];
 
@@ -57,22 +61,38 @@ class _OrderViewState extends State<OrderView> {
     super.initState();
     _order = AppControllers.of(context).order;
     _muat();
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _muat(auto: true),
+    );
   }
 
-  Future<void> _muat() async {
-    final semua = <Map<String, dynamic>>[];
-    var ok = true;
-    for (final status in ['pending', 'confirmed', 'ongoing']) {
-      final berhasil = await _order.loadAllOrders(status: status);
-      if (!berhasil) ok = false;
-      semua.addAll(List<Map<String, dynamic>>.from(_order.orders));
-    }
-    if (!mounted) return;
-    setState(() => _rows = semua);
-    if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_order.errorMessage ?? 'Gagal memuat pesanan')),
-      );
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _muat({bool auto = false}) async {
+    if (_sibuk) return;
+    _sibuk = true;
+    try {
+      final semua = <Map<String, dynamic>>[];
+      var ok = true;
+      for (final status in ['pending', 'confirmed', 'ongoing']) {
+        final berhasil = await _order.loadAllOrders(status: status);
+        if (!berhasil) ok = false;
+        semua.addAll(List<Map<String, dynamic>>.from(_order.orders));
+      }
+      if (!mounted) return;
+      setState(() => _rows = semua);
+      if (!ok && !auto) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_order.errorMessage ?? 'Gagal memuat pesanan')),
+        );
+      }
+    } finally {
+      _sibuk = false;
     }
   }
 

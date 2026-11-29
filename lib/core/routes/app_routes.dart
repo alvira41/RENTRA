@@ -14,6 +14,8 @@ class AppRoutes {
   static const String adminPaymentProof = '/admin/bukti-pembayaran';
   static const String adminReturn = '/admin/pengembalian';
   static const String adminSupply = '/admin/supply';
+  static const String adminSupplyStatus = '/admin/status-supply';
+  static const String adminSupplyOrder = '/admin/supply-order';
   static const String adminAddMitra = '/admin/tambah-mitra';
   static const String adminMitraDetail = '/admin/detail-mitra';
   static const String adminActivity = '/admin/aktivitas';
@@ -23,6 +25,7 @@ class AppRoutes {
   static const String mitraDashboard = '/mitra/dashboard';
   static const String mitraAddCar = '/mitra/tambah-mobil';
   static const String mitraSupply = '/mitra/konfirmasi-supply';
+  static const String mitraSupplyStatus = '/mitra/status-supply';
   static const String mitraProof = '/mitra/bukti-pembayaran';
   static const String mitraActivity = '/mitra/aktivitas';
 

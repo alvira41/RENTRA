@@ -134,6 +134,8 @@ class _SupplyViewState extends State<SupplyView> {
                   label: 'Status Supply',
                   value:
                       '${_supply.supplies.length} supply • ${_supply.supplies.where((s) => s['status'] == 'pending').length} menunggu',
+                  onTap: () => Navigator.of(context)
+                      .pushNamed(AppRoutes.adminSupplyStatus),
                 ),
               ),
               Padding(
@@ -216,14 +218,22 @@ class _SupplyViewState extends State<SupplyView> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.label, required this.value});
+  const _SummaryCard({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
 
   final String label;
   final String value;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: GlassCard(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Row(
         children: [
@@ -265,6 +275,7 @@ class _SummaryCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
