@@ -63,7 +63,7 @@ class _SplashViewState extends State<SplashView>
           opacity: _fade,
           child: Image.asset(
             'assets/images/logo.png',
-            width: 90,
+            width: 120,
             fit: BoxFit.contain,
           ),
         ),

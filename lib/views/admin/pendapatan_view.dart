@@ -69,6 +69,7 @@ class _PendapatanViewState extends State<PendapatanView> {
       periode: '${Formatter.tanggal(mulai)} - ${Formatter.tanggal(kembali)}',
       status: Formatter.statusOrder(row['status']?.toString()),
       jumlah: (row['total_price'] as num?) ?? 0,
+      waktu: transaksi,
     );
   }
 
@@ -80,14 +81,48 @@ class _PendapatanViewState extends State<PendapatanView> {
     final tanggal = aktual != null && aktual.isNotEmpty
         ? aktual
         : row['tanggal_kembali_seharusnya']?.toString();
+    final waktu = DateTime.tryParse(tanggal ?? '');
     return _DendaItem(
       kode: idOrder == null ? '-' : (_kodeOrder[idOrder] ?? '-'),
       mobil: katalog?['nama_mobil']?.toString() ?? '-',
-      tanggal: Formatter.tanggalJam(DateTime.tryParse(tanggal ?? '')),
+      tanggal: Formatter.tanggalJam(waktu),
       jam: (row['keterlambatan_jam'] as num?)?.toInt() ??
           (((row['keterlambatan_hari'] as num?)?.toInt() ?? 0) * 24),
       jumlah: (row['total_denda'] as num?) ?? 0,
+      waktu: waktu,
     );
+  }
+
+  DateTime _awalMinggu(DateTime d) {
+    final hari = DateTime(d.year, d.month, d.day);
+    return hari.subtract(Duration(days: hari.weekday - 1));
+  }
+
+  String _labelMinggu(DateTime? awal) {
+    if (awal == null) return 'Tanggal tidak tersedia';
+    final akhir = awal.add(const Duration(days: 6));
+    final ini = _awalMinggu(DateTime.now());
+    if (awal == ini) return 'Minggu Ini';
+    if (awal == ini.subtract(const Duration(days: 7))) return 'Minggu Lalu';
+    return '${Formatter.tanggal(awal)} - ${Formatter.tanggal(akhir)}';
+  }
+
+  List<_Kelompok<T>> _kelompokkan<T>(
+    List<T> items,
+    DateTime? Function(T) waktu,
+  ) {
+    final peta = <DateTime?, List<T>>{};
+    for (final item in items) {
+      final d = waktu(item);
+      final kunci = d == null ? null : _awalMinggu(d);
+      peta.putIfAbsent(kunci, () => <T>[]).add(item);
+    }
+    final minggu = peta.keys.whereType<DateTime>().toList()
+      ..sort((a, b) => b.compareTo(a));
+    return [
+      for (final m in minggu) _Kelompok<T>(m, peta[m]!),
+      if (peta.containsKey(null)) _Kelompok<T>(null, peta[null]!),
+    ];
   }
 
   Widget _chipPilihan({
@@ -131,6 +166,8 @@ class _PendapatanViewState extends State<PendapatanView> {
               .where((row) => ((row['total_denda'] as num?) ?? 0) > 0)
               .map(_dendaDari)
               .toList();
+          final sewaMingguan = _kelompokkan(sewa, (s) => s.waktu);
+          final dendaMingguan = _kelompokkan(denda, (d) => d.waktu);
           final total = _totalSewa + _totalDenda;
 
           return RefreshIndicator(
@@ -174,19 +211,38 @@ class _PendapatanViewState extends State<PendapatanView> {
                   if (sewa.isEmpty)
                     const _Kosong(teks: 'Belum ada pendapatan sewa mobil')
                   else
-                    for (var i = 0; i < sewa.length; i++) ...[
-                      _BarisPendapatan(
-                        ikon: Icons.directions_car_outlined,
-                        judul: sewa[i].mobil,
-                        baris1: 'Kode : ${sewa[i].kode}',
-                        baris2: 'Penyewa : ${sewa[i].penyewa}',
-                        baris3: 'Tanggal : ${sewa[i].tanggal}',
-                        baris4: 'Periode : ${sewa[i].periode}',
-                        status: sewa[i].status,
-                        jumlah: sewa[i].jumlah,
+                    for (var g = 0; g < sewaMingguan.length; g++) ...[
+                      _JudulMinggu(
+                        label: _labelMinggu(sewaMingguan[g].awal),
+                        jumlah: sewaMingguan[g].items.length,
+                        total: sewaMingguan[g]
+                            .items
+                            .fold<num>(0, (t, i) => t + i.jumlah),
                         warna: const Color(0xFF4ADE80),
                       ),
-                      if (i < sewa.length - 1) const SizedBox(height: 10),
+                      const SizedBox(height: 8),
+                      for (var i = 0;
+                          i < sewaMingguan[g].items.length;
+                          i++) ...[
+                        _BarisPendapatan(
+                          ikon: Icons.directions_car_outlined,
+                          judul: sewaMingguan[g].items[i].mobil,
+                          baris1: 'Kode : ${sewaMingguan[g].items[i].kode}',
+                          baris2:
+                              'Penyewa : ${sewaMingguan[g].items[i].penyewa}',
+                          baris3:
+                              'Tanggal : ${sewaMingguan[g].items[i].tanggal}',
+                          baris4:
+                              'Periode : ${sewaMingguan[g].items[i].periode}',
+                          status: sewaMingguan[g].items[i].status,
+                          jumlah: sewaMingguan[g].items[i].jumlah,
+                          warna: const Color(0xFF4ADE80),
+                        ),
+                        if (i < sewaMingguan[g].items.length - 1)
+                          const SizedBox(height: 10),
+                      ],
+                      if (g < sewaMingguan.length - 1)
+                        const SizedBox(height: 14),
                     ],
                 ] else ...[
                   _JudulBagian(
@@ -198,17 +254,35 @@ class _PendapatanViewState extends State<PendapatanView> {
                   if (denda.isEmpty)
                     const _Kosong(teks: 'Belum ada pendapatan denda')
                   else
-                    for (var i = 0; i < denda.length; i++) ...[
-                      _BarisPendapatan(
-                        ikon: Icons.gavel_outlined,
-                        judul: denda[i].mobil,
-                        baris1: 'Kode : ${denda[i].kode}',
-                        baris2: 'Dikembalikan : ${denda[i].tanggal}',
-                        baris3: 'Keterlambatan : ${denda[i].jam} jam',
-                        jumlah: denda[i].jumlah,
+                    for (var g = 0; g < dendaMingguan.length; g++) ...[
+                      _JudulMinggu(
+                        label: _labelMinggu(dendaMingguan[g].awal),
+                        jumlah: dendaMingguan[g].items.length,
+                        total: dendaMingguan[g]
+                            .items
+                            .fold<num>(0, (t, i) => t + i.jumlah),
                         warna: const Color(0xFFEF4444),
                       ),
-                      if (i < denda.length - 1) const SizedBox(height: 10),
+                      const SizedBox(height: 8),
+                      for (var i = 0;
+                          i < dendaMingguan[g].items.length;
+                          i++) ...[
+                        _BarisPendapatan(
+                          ikon: Icons.gavel_outlined,
+                          judul: dendaMingguan[g].items[i].mobil,
+                          baris1: 'Kode : ${dendaMingguan[g].items[i].kode}',
+                          baris2:
+                              'Dikembalikan : ${dendaMingguan[g].items[i].tanggal}',
+                          baris3:
+                              'Keterlambatan : ${dendaMingguan[g].items[i].jam} jam',
+                          jumlah: dendaMingguan[g].items[i].jumlah,
+                          warna: const Color(0xFFEF4444),
+                        ),
+                        if (i < dendaMingguan[g].items.length - 1)
+                          const SizedBox(height: 10),
+                      ],
+                      if (g < dendaMingguan.length - 1)
+                        const SizedBox(height: 14),
                     ],
                 ],
               ],
@@ -229,6 +303,7 @@ class _SewaItem {
     required this.periode,
     required this.status,
     required this.jumlah,
+    required this.waktu,
   });
 
   final String kode;
@@ -238,6 +313,14 @@ class _SewaItem {
   final String periode;
   final String status;
   final num jumlah;
+  final DateTime? waktu;
+}
+
+class _Kelompok<T> {
+  const _Kelompok(this.awal, this.items);
+
+  final DateTime? awal;
+  final List<T> items;
 }
 
 class _DendaItem {
@@ -247,6 +330,7 @@ class _DendaItem {
     required this.tanggal,
     required this.jam,
     required this.jumlah,
+    required this.waktu,
   });
 
   final String kode;
@@ -254,6 +338,7 @@ class _DendaItem {
   final String tanggal;
   final int jam;
   final num jumlah;
+  final DateTime? waktu;
 }
 
 class _Ringkasan extends StatelessWidget {
@@ -413,6 +498,59 @@ class _JudulBagian extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _JudulMinggu extends StatelessWidget {
+  const _JudulMinggu({
+    required this.label,
+    required this.jumlah,
+    required this.total,
+    required this.warna,
+  });
+
+  final String label;
+  final int jumlah;
+  final num total;
+  final Color warna;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: warna.withAlpha(20),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: warna.withAlpha(90)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.calendar_month_outlined, size: 13, color: warna),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              '$label • $jumlah transaksi',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            Formatter.rupiah(total),
+            style: TextStyle(
+              color: warna,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
