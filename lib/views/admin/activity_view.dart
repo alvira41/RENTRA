@@ -450,6 +450,8 @@ class _ActivityViewState extends State<ActivityView> {
                             value: Formatter.rupiah(
                               _order.stats['total_pendapatan'] as num?,
                             ),
+                            onTap: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.adminPendapatan),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -485,7 +487,7 @@ class _ActivityViewState extends State<ActivityView> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Denda tercatat: ${_order.dendaList.length}',
+                      'Denda tercatat: ${_order.dendaList.where((d) => ((d['total_denda'] as num?) ?? 0) > 0).length}',
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 9,
@@ -716,6 +718,12 @@ class _StatCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (onTap != null)
+              const Icon(
+                Icons.chevron_right,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
           ],
         ),
       ),

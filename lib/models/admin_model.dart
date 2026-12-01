@@ -1,4 +1,3 @@
-
 class AdminModel {
   final int idAdmin;
   final String namaAdmin;

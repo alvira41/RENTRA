@@ -25,8 +25,10 @@ class _CarFormViewState extends State<CarFormView> {
   late final TextEditingController _namaController;
   late final TextEditingController _stokController;
   late final TextEditingController _priceController;
+  late final TextEditingController _nopolController;
 
   String? _idKategori;
+  String? _idJenis;
   UploadFile? _foto;
   bool _loading = false;
 
@@ -37,6 +39,7 @@ class _CarFormViewState extends State<CarFormView> {
     _namaController = TextEditingController();
     _stokController = TextEditingController(text: '1');
     _priceController = TextEditingController();
+    _nopolController = TextEditingController();
     WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
 
@@ -49,6 +52,7 @@ class _CarFormViewState extends State<CarFormView> {
 
   Future<void> _muat({bool dariTombol = false}) async {
     final categoriesLoaded = await _katalog.loadCategories();
+    await _katalog.loadJenisMobil();
     if (!mounted) return;
     if (!categoriesLoaded) {
       _showMessage(_katalog.errorMessage ?? 'Gagal memuat kategori');
@@ -65,7 +69,9 @@ class _CarFormViewState extends State<CarFormView> {
       _namaController.text = mobil['nama_mobil']?.toString() ?? '';
       _priceController.text = (mobil['price'] as num?)?.toString() ?? '';
       _stokController.text = (mobil['total_stock'] as num?)?.toString() ?? '1';
+      _nopolController.text = mobil['no_polisi']?.toString() ?? '';
       _idKategori = _categoryIdOf(mobil['id_category']);
+      _idJenis = _categoryIdOf(mobil['id_jenis']);
     }
     final ids = _katalog.categories
         .map(_categoryIdOf)
@@ -73,6 +79,13 @@ class _CarFormViewState extends State<CarFormView> {
         .toList();
     if (_idKategori != null && !ids.contains(_idKategori)) {
       _idKategori = null;
+    }
+    final jenisIds = _katalog.jenisMobil
+        .map(_categoryIdOf)
+        .whereType<String>()
+        .toList();
+    if (_idJenis != null && !jenisIds.contains(_idJenis)) {
+      _idJenis = null;
     }
     if (mounted) setState(() {});
   }
@@ -82,6 +95,7 @@ class _CarFormViewState extends State<CarFormView> {
     _namaController.dispose();
     _stokController.dispose();
     _priceController.dispose();
+    _nopolController.dispose();
     super.dispose();
   }
 
@@ -98,6 +112,8 @@ class _CarFormViewState extends State<CarFormView> {
     final harga = num.tryParse(_priceController.text.trim());
     final stok = int.tryParse(_stokController.text.trim());
     final kategori = int.tryParse(_idKategori ?? '');
+    final jenis = int.tryParse(_idJenis ?? '');
+    final nopol = _nopolController.text.trim();
 
     if (nama.isEmpty ||
         harga == null ||
@@ -111,6 +127,14 @@ class _CarFormViewState extends State<CarFormView> {
       _showMessage('Pilih kategori mobil terlebih dahulu');
       return;
     }
+    if (jenis == null) {
+      _showMessage('Pilih jenis mobil terlebih dahulu');
+      return;
+    }
+    if (nopol.isEmpty) {
+      _showMessage('Nomor polisi wajib diisi');
+      return;
+    }
 
     setState(() => _loading = true);
     final bool ok;
@@ -118,7 +142,9 @@ class _CarFormViewState extends State<CarFormView> {
       ok = await _katalog.updateKatalog(
         widget.idMobil!,
         idCategory: kategori,
+        idJenis: jenis,
         namaMobil: nama,
+        noPolisi: nopol,
         price: harga,
         totalStock: stok,
         fotoBaru: _foto,
@@ -126,7 +152,9 @@ class _CarFormViewState extends State<CarFormView> {
     } else {
       ok = await _katalog.addKatalog(
         idCategory: kategori,
+        idJenis: jenis,
         namaMobil: nama,
+        noPolisi: nopol,
         price: harga,
         totalStock: stok,
         foto: _foto,
@@ -159,6 +187,9 @@ class _CarFormViewState extends State<CarFormView> {
     final sidePadding = width * 0.06;
     final kategoriRows = _katalog.categories
         .where((k) => _categoryIdOf(k['id_category']) != null)
+        .toList();
+    final jenisRows = _katalog.jenisMobil
+        .where((j) => _categoryIdOf(j['id_jenis']) != null)
         .toList();
 
     return Scaffold(
@@ -282,6 +313,32 @@ class _CarFormViewState extends State<CarFormView> {
                           _LabeledField(
                             label: 'Nama Mobil',
                             child: _FormInput(controller: _namaController),
+                          ),
+                          const SizedBox(height: 12),
+                          _LabeledField(
+                            label: 'Nomor Polisi',
+                            child: _FormInput(controller: _nopolController),
+                          ),
+                          const SizedBox(height: 12),
+                          _LabeledField(
+                            label: 'Jenis Mobil',
+                            child: _DropdownBox(
+                              value: _idJenis,
+                              items: [
+                                for (final j in jenisRows)
+                                  _categoryIdOf(j['id_jenis'])!,
+                              ],
+                              labels: {
+                                for (final j in jenisRows)
+                                  _categoryIdOf(j['id_jenis'])!:
+                                      j['nama_jenis']?.toString() ?? '-',
+                              },
+                              onChanged: (v) =>
+                                  setState(() => _idJenis = v),
+                              onRefresh: () => _muat(dariTombol: true),
+                              emptyText: 'Belum ada jenis mobil',
+                              hintText: 'Pilih jenis mobil',
+                            ),
                           ),
                           const SizedBox(height: 12),
                           _LabeledField(
@@ -473,6 +530,8 @@ class _DropdownBox extends StatelessWidget {
     required this.onChanged,
     this.labels,
     this.onRefresh,
+    this.emptyText = 'Belum ada kategori',
+    this.hintText = 'Pilih kategori',
   });
 
   final String? value;
@@ -480,6 +539,8 @@ class _DropdownBox extends StatelessWidget {
   final Map<String, String>? labels;
   final ValueChanged<String?> onChanged;
   final Future<void> Function()? onRefresh;
+  final String emptyText;
+  final String hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -496,10 +557,10 @@ class _DropdownBox extends StatelessWidget {
         decoration: decoration,
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                'Belum ada kategori',
-                style: TextStyle(
+                emptyText,
+                style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 11,
                 ),
@@ -533,9 +594,9 @@ class _DropdownBox extends StatelessWidget {
               child: DropdownButton<String>(
                 value: value,
                 isExpanded: true,
-                hint: const Text(
-                  'Pilih kategori',
-                  style: TextStyle(
+                hint: Text(
+                  hintText,
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
                   ),

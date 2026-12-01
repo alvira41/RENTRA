@@ -45,7 +45,7 @@ class OrderService {
   }
 
   static const String _orderSelect =
-      '*, order_details(*, katalog(nama_mobil, image, price), denda(*))';
+      '*, order_details(*, katalog(nama_mobil, image, price, no_polisi), denda(*))';
 
   Future<List<Row>> _lampirkanUser(List<Row> rows) async {
     final ids = rows
@@ -92,8 +92,8 @@ class OrderService {
       total += sub;
       details.add({
         'id_mobil': car['id_mobil'],
-        'tanggal_pinjam': Formatter.isoDate(pinjam),
-        'tanggal_kembali': Formatter.isoDate(kembali),
+        'tanggal_pinjam': Formatter.isoDateTime(pinjam),
+        'tanggal_kembali': Formatter.isoDateTime(kembali),
         'subtotal': sub,
       });
     }
@@ -237,29 +237,34 @@ class OrderService {
   }
 
   /// Mobil kembali: buat denda per item, stok bertambah, status completed.
-  /// tanggalKembaliAktual 'yyyy-MM-dd' (default hari ini). dendaPerHari null = harga sewa/hari.
+  /// [tanggalKembaliAktual] default sekarang. [dendaPerJam] null = harga sewa/24 jam.
+  /// Keterlambatan dihitung per jam dan dibulatkan ke atas (tiap jam berjalan).
   Future<void> completeOrder(int idOrder,
-      {String? tanggalKembaliAktual, num? dendaPerHari}) async {
+      {DateTime? tanggalKembaliAktual, num? dendaPerJam}) async {
     final order = await _orderRow(idOrder);
     if (order['status'] != 'confirmed' && order['status'] != 'ongoing') {
       throw AppException('Order belum dikonfirmasi atau sudah selesai');
     }
-    final aktual = DateTime.parse(tanggalKembaliAktual ?? Formatter.isoDate(DateTime.now()));
+    final aktual = tanggalKembaliAktual ?? DateTime.now();
     final back = <int, int>{};
     final dendaRows = <Row>[];
     for (final d in await _details(idOrder)) {
       final seharusnya = DateTime.parse(d['tanggal_kembali'].toString());
-      final telat = aktual.difference(seharusnya).inDays;
-      final hari = telat < 0 ? 0 : telat;
-      final perHari = dendaPerHari ?? (d['katalog']['price'] as num);
-      dendaRows.add({
-        'id_order_details': d['id_order_details'],
-        'tanggal_kembali_seharusnya': Formatter.isoDate(seharusnya),
-        'tanggal_kembali_aktual': Formatter.isoDate(aktual),
-        'denda_per_hari': perHari,
-        'keterlambatan_hari': hari,
-        'total_denda': hari * perHari,
-      });
+      final jam = Formatter.jamTerlambat(seharusnya, aktual);
+      final perJam = dendaPerJam ?? ((d['katalog']['price'] as num) / 24);
+      final total = jam * perJam;
+      if (jam > 0 && total > 0) {
+        dendaRows.add({
+          'id_order_details': d['id_order_details'],
+          'tanggal_kembali_seharusnya': Formatter.isoDateTime(seharusnya),
+          'tanggal_kembali_aktual': Formatter.isoDateTime(aktual),
+          'denda_per_jam': perJam,
+          'keterlambatan_jam': jam,
+          'denda_per_hari': perJam * 24,
+          'keterlambatan_hari': (jam / 24).ceil(),
+          'total_denda': total,
+        });
+      }
       back[_int(d['id_mobil'])] = (back[_int(d['id_mobil'])] ?? 0) + 1;
     }
     if (dendaRows.isNotEmpty) await _db.from('denda').insert(dendaRows);

@@ -1,4 +1,3 @@
-
 class AppUserModel {
   final int idUser;
   final String namaUser;

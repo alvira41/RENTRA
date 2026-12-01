@@ -1,4 +1,3 @@
-
 class KatalogModel {
   final int idMobil;
   final int idCategory;

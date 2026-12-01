@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import '../../controllers/katalog_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
-import '../../core/routes/app_routes.dart';
 import '../widgets/add_options_dialog.dart';
 import '../widgets/admin_bottom_bar.dart';
-import '../widgets/mitra_mobil_card.dart';
+import '../widgets/jenis_mobil_card.dart';
 import '../widgets/rentra_scaffold.dart';
+import 'jenis_mobil_cars_view.dart';
 import 'profile_view.dart';
 
 class DashboardView extends StatefulWidget {
@@ -19,6 +19,7 @@ class DashboardView extends StatefulWidget {
 class _DashboardViewState extends State<DashboardView> {
   late final KatalogController _katalog;
   String _filter = 'Semua';
+  bool _siap = false;
 
   List<String> get _filters => [
     'Semua',
@@ -26,12 +27,24 @@ class _DashboardViewState extends State<DashboardView> {
       if (k['nama'] != null) k['nama']!.toString(),
   ];
 
+  String _namaKategori(Map<String, dynamic> row) {
+    final data = row['category'];
+    if (data is Map) return data['nama']?.toString() ?? '';
+    return '';
+  }
+
   List<Map<String, dynamic>> get _tampil {
-    if (_filter == 'Semua') return _katalog.katalog;
-    return _katalog.katalog
-        .where((row) => MitraMobilData.fromKatalog(row).kategori == _filter)
+    if (_filter == 'Semua') return _katalog.jenisMobil;
+    return _katalog.jenisMobil
+        .where((row) => _namaKategori(row) == _filter)
         .toList();
   }
+
+  int _jumlahMobil(int idJenis) => _katalog.katalog.where((row) {
+        final value = row['id_jenis'];
+        final id = value is num ? value.toInt() : int.tryParse('$value');
+        return id == idJenis;
+      }).length;
 
   @override
   void initState() {
@@ -42,14 +55,21 @@ class _DashboardViewState extends State<DashboardView> {
 
   Future<void> _muat() async {
     await _katalog.loadCategories();
-    final ok = await _katalog.loadKatalog();
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_katalog.errorMessage ?? 'Gagal memuat katalog'),
-        ),
-      );
+    final okJenis = await _katalog.loadJenisMobil();
+    final errJenis = _katalog.errorMessage;
+    final okKatalog = await _katalog.loadKatalog();
+    final errKatalog = _katalog.errorMessage;
+    if (!mounted) return;
+    if (!okJenis) {
+      _pesan(errJenis ?? 'Gagal memuat jenis mobil');
+    } else if (!okKatalog) {
+      _pesan(errKatalog ?? 'Gagal memuat katalog');
     }
+    setState(() => _siap = true);
+  }
+
+  void _pesan(String teks) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
   }
 
   void _openProfile() {
@@ -58,62 +78,16 @@ class _DashboardViewState extends State<DashboardView> {
     ).push(MaterialPageRoute(builder: (_) => const ProfileView()));
   }
 
-  Future<void> _confirmDelete(Map<String, dynamic> row) async {
-    final nama = row['nama_mobil']?.toString() ?? 'mobil ini';
-    final id = (row['id_mobil'] as num?)?.toInt() ?? 0;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      barrierColor: Colors.black54,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF0F1621),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Color(0x26FFFFFF)),
-        ),
-        title: const Text(
-          'Hapus mobil?',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        content: Text(
-          'Data $nama akan dihapus dari katalog.',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              'Hapus',
-              style: TextStyle(color: Color(0xFFEF4444)),
-            ),
-          ),
-        ],
+  Future<void> _bukaJenis(Map<String, dynamic> row) async {
+    final id = (row['id_jenis'] as num?)?.toInt() ?? 0;
+    final nama = row['nama_jenis']?.toString() ?? '-';
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => JenisMobilCarsView(idJenis: id, namaJenis: nama),
       ),
     );
-
-    if (confirmed != true || !mounted) return;
-
-    final ok = await _katalog.deleteKatalog(id);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok
-              ? 'Mobil dihapus'
-              : _katalog.errorMessage ?? 'Gagal menghapus mobil',
-        ),
-      ),
-    );
+    if (mounted) _muat();
   }
 
   @override
@@ -224,57 +198,51 @@ class _DashboardViewState extends State<DashboardView> {
               Expanded(
                 child: ListenableBuilder(
                   listenable: _katalog,
-                  builder: (context, _) => _tampil.isEmpty
-                      ? Center(
-                          child: Text(
-                            _filter == 'Semua'
-                                ? 'Belum ada mobil di katalog'
-                                : 'Belum ada mobil untuk kategori ini',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11,
-                            ),
+                  builder: (context, _) {
+                    if (!_siap) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final data = _tampil;
+                    if (data.isEmpty) {
+                      return Center(
+                        child: Text(
+                          _filter == 'Semua'
+                              ? 'Belum ada jenis mobil'
+                              : 'Belum ada jenis mobil untuk kategori ini',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
                           ),
-                        )
-                      : ListView.separated(
-                          padding: EdgeInsets.fromLTRB(
-                            sidePadding,
-                            8,
-                            sidePadding,
-                            16,
-                          ),
-                          itemCount: _tampil.length,
-                          separatorBuilder: (context, index) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final row = _tampil[index];
-                            final id = (row['id_mobil'] as num?)?.toInt() ?? 0;
-                            return MitraMobilCard(
-                              data: MitraMobilData.fromKatalog(row),
-                              actions: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  SmallButton(
-                                    label: 'Edit',
-                                    icon: Icons.edit,
-                                    onTap: () =>
-                                        Navigator.of(context).pushNamed(
-                                      AppRoutes.adminEditCar,
-                                      arguments: id,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  SmallButton(
-                                    label: 'Hapus',
-                                    icon: Icons.delete_outline,
-                                    color: const Color(0xFFEF4444),
-                                    onTap: () => _confirmDelete(row),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
                         ),
+                      );
+                    }
+                    return RefreshIndicator(
+                      onRefresh: _muat,
+                      child: ListView.separated(
+                        padding: EdgeInsets.fromLTRB(
+                          sidePadding,
+                          8,
+                          sidePadding,
+                          16,
+                        ),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        itemCount: data.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final row = data[index];
+                          final id = (row['id_jenis'] as num?)?.toInt() ?? 0;
+                          final kategori = _namaKategori(row);
+                          return JenisMobilCard(
+                            nama: row['nama_jenis']?.toString() ?? '-',
+                            kategori: kategori.isEmpty ? '-' : kategori,
+                            jumlah: _jumlahMobil(id),
+                            onTap: () => _bukaJenis(row),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
               ),
             ],

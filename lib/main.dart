@@ -7,10 +7,12 @@ import 'core/theme/app_theme.dart';
 import 'views/admin/activity_view.dart';
 import 'views/admin/car_form_view.dart';
 import 'views/admin/dashboard_view.dart';
+import 'views/admin/jenis_mobil_view.dart';
 import 'views/admin/mitra_detail_view.dart';
 import 'views/admin/mitra_form_view.dart';
 import 'views/admin/order_view.dart';
 import 'views/admin/payment_proof_view.dart';
+import 'views/admin/pendapatan_view.dart';
 import 'views/admin/return_view.dart';
 import 'views/admin/supply_order_view.dart';
 import 'views/admin/supply_status_view.dart';
@@ -88,6 +90,7 @@ class RentraApp extends StatelessWidget {
         AppRoutes.login: (context) => const LoginView(),
         AppRoutes.adminDashboard: (context) => const DashboardView(),
         AppRoutes.adminAddCar: (context) => const CarFormView(),
+        AppRoutes.adminJenisMobil: (context) => const JenisMobilView(),
         AppRoutes.adminEditCar: (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
           return CarFormView(isEdit: true, idMobil: args is int ? args : null);
@@ -112,6 +115,7 @@ class RentraApp extends StatelessWidget {
           return MitraDetailView(idMitra: args is String ? args : '');
         },
         AppRoutes.adminActivity: (context) => const ActivityView(),
+        AppRoutes.adminPendapatan: (context) => const PendapatanView(),
         AppRoutes.mitraDashboard: (context) => const DashboardMitraView(),
         AppRoutes.mitraAddCar: (context) => const MitraCarFormView(),
         AppRoutes.mitraSupply: (context) => const KonfirmasiSupplyView(),

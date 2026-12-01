@@ -1,4 +1,3 @@
-
 class MitraModel {
   final int idMitra;
   final String namaPemilik;

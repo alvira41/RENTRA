@@ -42,18 +42,15 @@ class _ReturnItem {
   final bool selesai;
 }
 
-int _hariTelat(_ReturnItem item, DateTime aktual) {
+int _jamTelat(_ReturnItem item, DateTime aktual) {
   if (item.kembali == null) return 0;
-  final hari = DateTime(aktual.year, aktual.month, aktual.day)
-      .difference(item.kembali!)
-      .inDays;
-  return hari > 0 ? hari : 0;
+  return Formatter.jamTerlambat(item.kembali!, aktual);
 }
 
 num _dendaItem(_ReturnItem item, DateTime aktual, num? tarifOverride) {
   if (item.selesai) return item.denda;
   final tarif = tarifOverride ?? item.tarifDenda;
-  return _hariTelat(item, aktual) * tarif;
+  return _jamTelat(item, aktual) * tarif;
 }
 
 String _labelDendaCard(_ReturnItem item, DateTime aktual, num? tarifOverride) {
@@ -63,13 +60,13 @@ String _labelDendaCard(_ReturnItem item, DateTime aktual, num? tarifOverride) {
         : 'Tanpa denda';
   }
   if (item.kembali == null) return 'Belum ada tanggal';
-  final hari = _hariTelat(item, aktual);
-  if (hari == 0) return 'Belum denda';
-  return 'Telat $hari hr\n${Formatter.rupiah(_dendaItem(item, aktual, tarifOverride))}';
+  final jam = _jamTelat(item, aktual);
+  if (jam == 0) return 'Belum denda';
+  return 'Telat $jam jam\n${Formatter.rupiah(_dendaItem(item, aktual, tarifOverride))}';
 }
 
 Color _warnaDenda(_ReturnItem item, DateTime aktual) {
-  final ada = item.selesai ? item.denda > 0 : _hariTelat(item, aktual) > 0;
+  final ada = item.selesai ? item.denda > 0 : _jamTelat(item, aktual) > 0;
   return ada ? const Color(0xFFFBBF24) : const Color(0xFF4ADE80);
 }
 
@@ -112,7 +109,7 @@ class _ReturnViewState extends State<ReturnView> {
     } else if (args is Map) {
       final rawId = args['idOrder'];
       _idOrder = rawId is int ? rawId : null;
-      final rawDenda = args['dendaPerHari'];
+      final rawDenda = args['dendaPerJam'];
       if (rawDenda != null) _dendaController.text = rawDenda.toString();
     }
 
@@ -178,7 +175,8 @@ class _ReturnViewState extends State<ReturnView> {
       );
       final tarifTersimpan = dendaRows.isEmpty
           ? null
-          : (dendaRows.first['denda_per_hari'] as num?);
+          : ((dendaRows.first['denda_per_jam'] as num?) ??
+              (((dendaRows.first['denda_per_hari'] as num?) ?? 0) / 24));
       return _ReturnItem(
         idOrder: (row['id_order'] as num?)?.toInt() ?? 0,
         idOrderDetail: (detail['id_order_details'] as num?)?.toInt() ?? 0,
@@ -186,14 +184,14 @@ class _ReturnViewState extends State<ReturnView> {
         carName: katalog?['nama_mobil']?.toString() ?? '-',
         customer: user?['nama_user']?.toString() ?? '-',
         phone: user?['no_telepon_user']?.toString() ?? '-',
-        startDate: Formatter.tanggal(mulai),
-        endDate: Formatter.tanggal(kembali),
+        startDate: Formatter.tanggalJam(mulai),
+        endDate: Formatter.tanggalJam(kembali),
         price: Formatter.rupiah(katalog?['price'] as num?),
         image: katalog?['image']?.toString() ?? '',
         status: status,
         denda: denda,
         kembali: kembali,
-        tarifDenda: tarifTersimpan ?? (katalog?['price'] as num?) ?? 0,
+        tarifDenda: tarifTersimpan ?? ((katalog?['price'] as num?) ?? 0) / 24,
         selesai: status == 'completed',
       );
     }).toList();
@@ -210,7 +208,7 @@ class _ReturnViewState extends State<ReturnView> {
     });
   }
 
-  Future<void> _pilihTanggal() async {
+  Future<void> _pilihWaktu() async {
     final hasil = await showDatePicker(
       context: context,
       initialDate: _tanggal,
@@ -218,7 +216,19 @@ class _ReturnViewState extends State<ReturnView> {
       lastDate: DateTime(DateTime.now().year + 1),
     );
     if (hasil == null || !mounted) return;
-    setState(() => _tanggal = hasil);
+    final jamAwal = TimeOfDay.fromDateTime(_tanggal);
+    final jam = await showTimePicker(context: context, initialTime: jamAwal);
+    if (!mounted) return;
+    final pilihanJam = jam ?? jamAwal;
+    setState(() {
+      _tanggal = DateTime(
+        hasil.year,
+        hasil.month,
+        hasil.day,
+        pilihanJam.hour,
+        pilihanJam.minute,
+      );
+    });
   }
 
   Future<void> _onReturn() async {
@@ -231,14 +241,14 @@ class _ReturnViewState extends State<ReturnView> {
     }
 
     final ids = terpilih.map((e) => e.idOrder).toSet();
-    final dendaPerHari = num.tryParse(_dendaController.text.trim());
+    final dendaPerJam = num.tryParse(_dendaController.text.trim());
     var sukses = 0;
     String? gagal;
     for (final id in ids) {
       final ok = await _order.completeOrder(
         id,
         tanggalKembaliAktual: _tanggal,
-        dendaPerHari: dendaPerHari,
+        dendaPerJam: dendaPerJam,
         refreshStatus: 'ongoing',
       );
       if (ok) {
@@ -346,7 +356,7 @@ class _ReturnViewState extends State<ReturnView> {
                     children: [
                       Expanded(
                         child: GestureDetector(
-                          onTap: _pilihTanggal,
+                          onTap: _pilihWaktu,
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
@@ -362,7 +372,7 @@ class _ReturnViewState extends State<ReturnView> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Aktual : ${Formatter.tanggal(_tanggal)}',
+                                  'Aktual : ${Formatter.tanggalJam(_tanggal)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -388,7 +398,7 @@ class _ReturnViewState extends State<ReturnView> {
                               fontSize: 9,
                             ),
                             decoration: const InputDecoration(
-                              hintText: 'Denda /hari (opsional)',
+                              hintText: 'Denda /jam (opsional)',
                               hintStyle: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 9,

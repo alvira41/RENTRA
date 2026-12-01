@@ -22,9 +22,11 @@ int _angka(dynamic value) => (value is num ? value : num.tryParse(value?.toStrin
 
 class MitraMobilData {
   final int id;
+  final int idJenis;
   final String nama;
   final String merk;
   final String nopol;
+  final String jenis;
   final String spesifikasi;
   final String kapasitas;
   final String bbm;
@@ -45,6 +47,8 @@ class MitraMobilData {
     required this.harga,
     required this.status,
     this.id = 0,
+    this.idJenis = 0,
+    this.jenis = '',
     this.stok = 0,
     this.kategori = '',
     this.deskripsi = '',
@@ -54,9 +58,12 @@ class MitraMobilData {
   factory MitraMobilData.fromKatalog(Map<String, dynamic> row) {
     final stok = _angka(row['total_stock']);
     final kategori = _peta(row['category']);
+    final jenis = _peta(row['jenis_mobil']);
     final transmisi = _isi(kategori, const ['nama', 'name']);
     return MitraMobilData(
       id: _angka(row['id_mobil']),
+      idJenis: _angka(row['id_jenis']),
+      jenis: _isi(jenis, const ['nama_jenis', 'nama']),
       nama: _isi(row, const ['nama_mobil']).isEmpty
           ? '-'
           : _isi(row, const ['nama_mobil']),
@@ -87,7 +94,7 @@ class MitraMobilData {
           ? '-'
           : _isi(row, const ['nama_mobil_mitra']),
       merk: _isi(row, const ['merk', 'merk_mobil', 'brand']),
-      nopol: _isi(row, const ['nopol', 'no_polisi', 'plat_nomor']),
+      nopol: _isi(row, const ['no_polisi_mitra', 'nopol', 'no_polisi', 'plat_nomor']),
       spesifikasi: _isi(row, const ['spesifikasi']),
       kapasitas: _isi(
           row, const ['kapasitas', 'kapasitas_penumpang', 'jumlah_kursi']),
@@ -247,6 +254,7 @@ class MitraMobilCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     _baris('Merk Mobil', data.merk),
+                    _baris('Jenis Mobil', data.jenis),
                     _baris('Nomor Polisi', data.nopol),
                     _baris('Spesifikasi', data.spesifikasi),
                     _baris('Kapasitas penumpang', data.kapasitas),

@@ -19,6 +19,7 @@ class _Riwayat {
     required this.totalPrice,
     required this.detailCount,
     this.denda = 0,
+    this.jamDenda = 0,
   });
 
   final int idOrder;
@@ -31,6 +32,7 @@ class _Riwayat {
   final num totalPrice;
   final int detailCount;
   final num denda;
+  final int jamDenda;
 
   int get hari {
     final d = selesai.difference(mulai).inDays;
@@ -79,10 +81,13 @@ class _RiwayatViewState extends State<RiwayatView> {
     final katalog = Formatter.map(detail['katalog']);
 
     num denda = 0;
+    int jamDenda = 0;
     for (final d in details) {
       final dendaRows = Formatter.rows(d['denda']);
       for (final itemDenda in dendaRows) {
         denda += (itemDenda['total_denda'] as num?) ?? 0;
+        jamDenda += (itemDenda['keterlambatan_jam'] as num?)?.toInt() ??
+            (((itemDenda['keterlambatan_hari'] as num?)?.toInt() ?? 0) * 24);
       }
     }
 
@@ -101,6 +106,7 @@ class _RiwayatViewState extends State<RiwayatView> {
       totalPrice: (row['total_price'] as num?) ?? 0,
       detailCount: details.length,
       denda: denda,
+      jamDenda: jamDenda,
     );
   }
 
@@ -285,7 +291,9 @@ class _RiwayatCard extends StatelessWidget {
             const SizedBox(height: 4),
             if (data.denda > 0) ...[
               _barisHarga(
-                'Denda keterlambatan',
+                data.jamDenda > 0
+                    ? 'Denda keterlambatan (${data.jamDenda} jam)'
+                    : 'Denda keterlambatan',
                 Formatter.rupiah(data.denda),
                 warna: const Color(0xFFEF4444),
               ),

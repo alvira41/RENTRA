@@ -15,8 +15,36 @@ class KatalogController extends BaseController {
         _auth = auth ?? AuthController();
 
   List<Map<String, dynamic>> categories = [];
+  List<Map<String, dynamic>> jenisMobil = [];
   List<Map<String, dynamic>> katalog = [];
   List<Map<String, dynamic>> katalogMitra = [];
+
+  // ---------- JENIS MOBIL ----------
+  Future<bool> loadJenisMobil({int? idCategory}) => run(
+      () async => jenisMobil = await _service.getJenisMobil(idCategory: idCategory));
+
+  Future<bool> addJenisMobil(String name, {int? idCategory}) {
+    if (name.trim().isEmpty) return Future.value(setError('Nama jenis mobil wajib diisi'));
+    if (idCategory == null) return Future.value(setError('Kategori jenis mobil wajib dipilih'));
+    return run(() async {
+      await _service.addJenisMobil(name, idCategory: idCategory);
+      jenisMobil = await _service.getJenisMobil();
+    });
+  }
+
+  Future<bool> updateJenisMobil(int idJenis, String name, {int? idCategory}) {
+    if (name.trim().isEmpty) return Future.value(setError('Nama jenis mobil wajib diisi'));
+    if (idCategory == null) return Future.value(setError('Kategori jenis mobil wajib dipilih'));
+    return run(() async {
+      await _service.updateJenisMobil(idJenis, name, idCategory: idCategory);
+      jenisMobil = await _service.getJenisMobil();
+    });
+  }
+
+  Future<bool> deleteJenisMobil(int idJenis) => run(() async {
+        await _service.deleteJenisMobil(idJenis);
+        jenisMobil = await _service.getJenisMobil();
+      });
 
   // ---------- CATEGORY ----------
   Future<bool> loadCategories() => run(() async => categories = await _service.getCategories());
@@ -44,8 +72,9 @@ class KatalogController extends BaseController {
 
   // ---------- KATALOG ----------
   /// Semua role boleh (termasuk sebelum login). Filter opsional.
-  Future<bool> loadKatalog({int? idCategory, String? search}) => run(
-      () async => katalog = await _service.getKatalog(idCategory: idCategory, search: search));
+  Future<bool> loadKatalog({int? idCategory, int? idJenis, String? search}) => run(
+      () async => katalog = await _service.getKatalog(
+          idCategory: idCategory, idJenis: idJenis, search: search));
 
   /// Satu mobil untuk halaman detail.
   Future<Map<String, dynamic>?> getKatalogById(int idMobil) async {
@@ -60,18 +89,26 @@ class KatalogController extends BaseController {
     required String namaMobil,
     required num price,
     required int totalStock,
+    int? idJenis,
+    String? noPolisi,
     UploadFile? foto,
   }) {
     if (namaMobil.trim().isEmpty) return Future.value(setError('Nama mobil wajib diisi'));
     if (price <= 0) return Future.value(setError('Harga harus lebih dari 0'));
     if (totalStock < 0) return Future.value(setError('Stok tidak boleh negatif'));
     return run(() async {
+      final nopol = noPolisi?.trim() ?? '';
+      if (nopol.isNotEmpty && await _service.isNoPolisiUsed(nopol)) {
+        throw AppException('Nomor polisi $nopol sudah terdaftar');
+      }
       final url = foto == null ? null : await _storage.uploadKatalogImage(foto.bytes, foto.name);
       await _service.addKatalog(
           idCategory: idCategory,
           namaMobil: namaMobil,
           price: price,
           totalStock: totalStock,
+          idJenis: idJenis,
+          noPolisi: noPolisi,
           image: url);
       katalog = await _service.getKatalog();
     });
@@ -84,12 +121,21 @@ class KatalogController extends BaseController {
     String? namaMobil,
     num? price,
     int? totalStock,
+    int? idJenis,
+    String? noPolisi,
     UploadFile? fotoBaru,
   }) =>
       run(() async {
+        final nopol = noPolisi?.trim() ?? '';
+        if (nopol.isNotEmpty &&
+            await _service.isNoPolisiUsed(nopol, excludeIdMobil: idMobil)) {
+          throw AppException('Nomor polisi $nopol sudah terdaftar');
+        }
         final data = <String, dynamic>{
           'id_category':? idCategory,
+          'id_jenis':? idJenis,
           'nama_mobil':? namaMobil?.trim(),
+          'no_polisi':? noPolisi?.trim().toUpperCase(),
           'price':? price,
           'total_stock':? totalStock,
           if (fotoBaru != null)
@@ -123,12 +169,17 @@ class KatalogController extends BaseController {
     required String namaMobilMitra,
     required int totalStockMitra,
     int? idCategoryMitra,
+    String? noPolisiMitra,
     UploadFile? foto,
   }) {
     if (namaMobilMitra.trim().isEmpty) return Future.value(setError('Nama mobil wajib diisi'));
     return run(() async {
       final uid = _auth.uid!;
       final idMitra = _idMitraSaya;
+      final nopol = noPolisiMitra?.trim() ?? '';
+      if (nopol.isNotEmpty && await _service.isNoPolisiUsed(nopol)) {
+        throw AppException('Nomor polisi $nopol sudah terdaftar');
+      }
       final url = foto == null
           ? null
           : await _storage.uploadKatalogMitraImage(uid, foto.bytes, foto.name);
@@ -137,6 +188,7 @@ class KatalogController extends BaseController {
           namaMobilMitra: namaMobilMitra,
           totalStockMitra: totalStockMitra,
           idCategoryMitra: idCategoryMitra,
+          noPolisiMitra: noPolisiMitra,
           imageMitra: url);
       katalogMitra = await _service.getKatalogMitra(idMitra: idMitra);
     });
@@ -147,13 +199,21 @@ class KatalogController extends BaseController {
     String? namaMobilMitra,
     int? totalStockMitra,
     int? idCategoryMitra,
+    String? noPolisiMitra,
     UploadFile? fotoBaru,
   }) =>
       run(() async {
         final uid = _auth.uid!;
         final idMitra = _idMitraSaya;
+        final nopol = noPolisiMitra?.trim() ?? '';
+        if (nopol.isNotEmpty &&
+            await _service.isNoPolisiUsed(nopol,
+                excludeIdMobilMitra: idMobilMitra)) {
+          throw AppException('Nomor polisi $nopol sudah terdaftar');
+        }
         final data = <String, dynamic>{
           'nama_mobil_mitra':? namaMobilMitra?.trim(),
+          'no_polisi_mitra':? noPolisiMitra?.trim().toUpperCase(),
           'total_stock_mitra':? totalStockMitra,
           'id_category_mitra':? idCategoryMitra,
           if (fotoBaru != null)

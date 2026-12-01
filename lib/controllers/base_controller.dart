@@ -72,6 +72,10 @@ abstract class BaseController extends ChangeNotifier {
       return 'Terlalu banyak percobaan, tunggu beberapa menit';
     }
     if (m.contains('users_no_ktp_key') || m.contains('no_ktp')) return 'No KTP sudah terdaftar';
+    if (m.contains('duplicate') && (m.contains('no_polisi') || m.contains('nopol'))) {
+      return 'Nomor polisi sudah terdaftar';
+    }
+    if (m.contains('duplicate key')) return 'Data sudah ada';
     if (m.contains('category_name_key')) return 'Nama kategori sudah ada';
     if (m.contains('foreign key')) return 'Data masih dipakai data lain, tidak bisa dihapus';
     if (m.contains('row-level security') || m.contains('permission denied')) {

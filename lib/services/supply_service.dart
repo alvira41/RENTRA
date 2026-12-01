@@ -33,7 +33,7 @@ class SupplyService {
 
   /// Admin: daftar mitra untuk dropdown.
   Future<List<Row>> getMitraList() async =>
-      _rows(await _db.from(Db.tMitra).select().order('nama_rental'));
+      _rows(await _db.from(Db.tMitra).select().order(Db.pkMitra, ascending: false));
 
   /// Admin: semua supply. Mitra: hanya milik sendiri (lewat [idMitra]).
   Future<List<Row>> getSupplies({String? status, String? idMitra}) async {

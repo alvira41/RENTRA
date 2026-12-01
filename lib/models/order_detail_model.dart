@@ -1,4 +1,3 @@
-
 class OrderDetailModel {
   final int idOrderDetails;
   final int idOrder;
@@ -32,10 +31,8 @@ class OrderDetailModel {
       'id_order_details': idOrderDetails,
       'id_order': idOrder,
       'id_mobil': idMobil,
-      'tanggal_pinjam':
-          tanggalPinjam.toIso8601String().split('T').first,
-      'tanggal_kembali':
-          tanggalKembali.toIso8601String().split('T').first,
+      'tanggal_pinjam': tanggalPinjam.toIso8601String(),
+      'tanggal_kembali': tanggalKembali.toIso8601String(),
       'subtotal': subtotal,
     };
   }

@@ -21,6 +21,7 @@ class _Rental {
     required this.status,
     required this.buktiPayment,
     required this.denda,
+    required this.jamDenda,
   });
 
   final int idOrder;
@@ -32,6 +33,7 @@ class _Rental {
   final String status;
   final String? buktiPayment;
   final num denda;
+  final int jamDenda;
 }
 
 class StatusRentalView extends StatefulWidget {
@@ -89,10 +91,13 @@ class _StatusRentalViewState extends State<StatusRentalView> {
     final path = row['bukti_payment']?.toString();
 
     num denda = 0;
+    int jamDenda = 0;
     for (final d in details) {
       final dendaRows = Formatter.rows(d['denda']);
       for (final itemDenda in dendaRows) {
         denda += (itemDenda['total_denda'] as num?) ?? 0;
+        jamDenda += (itemDenda['keterlambatan_jam'] as num?)?.toInt() ??
+            (((itemDenda['keterlambatan_hari'] as num?)?.toInt() ?? 0) * 24);
       }
     }
 
@@ -108,7 +113,7 @@ class _StatusRentalViewState extends State<StatusRentalView> {
         id: (detail['id_mobil'] as num?)?.toInt() ?? 0,
         nama: katalog?['nama_mobil']?.toString() ?? '-',
         merk: katalog?['merk']?.toString() ?? '',
-        nopol: katalog?['nopol']?.toString() ?? '',
+        nopol: (katalog?['no_polisi'] ?? katalog?['nopol'])?.toString() ?? '',
         spesifikasi:
             (katalog?['spesifikasi'] ?? katalog?['category']?['nama'])
                 ?.toString() ??
@@ -129,6 +134,7 @@ class _StatusRentalViewState extends State<StatusRentalView> {
       status: status,
       buktiPayment: path == null || path.isEmpty ? null : path,
       denda: denda,
+      jamDenda: jamDenda,
     );
   }
 
@@ -497,8 +503,8 @@ class _RentalItem extends StatelessWidget {
               Expanded(
                 child: Text(
                   dendaAktif
-                      ? 'Denda keterlambatan ${Formatter.rupiah(rental.denda)}'
-                      : 'Denda dihitung otomatis saat pengembalian',
+                      ? 'Denda keterlambatan ${rental.jamDenda > 0 ? '(${rental.jamDenda} jam) ' : ''}${Formatter.rupiah(rental.denda)}'
+                      : 'Denda dihitung otomatis per jam saat pengembalian',
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 11,

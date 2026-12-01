@@ -1,11 +1,10 @@
-
 class DendaModel {
   final int idDenda;
   final int idOrderDetails;
   final DateTime tanggalKembaliSeharusnya;
   final DateTime? tanggalKembaliAktual;
-  final int keterlambatanHari;
-  final double dendaPerHari;
+  final int keterlambatanJam;
+  final double dendaPerJam;
   final double totalDenda;
 
   DendaModel({
@@ -13,12 +12,16 @@ class DendaModel {
     required this.idOrderDetails,
     required this.tanggalKembaliSeharusnya,
     this.tanggalKembaliAktual,
-    required this.keterlambatanHari,
-    required this.dendaPerHari,
+    required this.keterlambatanJam,
+    required this.dendaPerJam,
     required this.totalDenda,
   });
 
   factory DendaModel.fromJson(Map<String, dynamic> json) {
+    final jam = json['keterlambatan_jam'] as num?;
+    final perJam = json['denda_per_jam'] as num?;
+    final hari = json['keterlambatan_hari'] as num?;
+    final perHari = json['denda_per_hari'] as num?;
     return DendaModel(
       idDenda: json['id_denda'],
       idOrderDetails: json['id_order_details'],
@@ -28,8 +31,8 @@ class DendaModel {
           json['tanggal_kembali_aktual'] != null
               ? DateTime.parse(json['tanggal_kembali_aktual'])
               : null,
-      keterlambatanHari: json['keterlambatan_hari'],
-      dendaPerHari: (json['denda_per_hari'] as num).toDouble(),
+      keterlambatanJam: jam?.toInt() ?? ((hari?.toInt() ?? 0) * 24),
+      dendaPerJam: perJam?.toDouble() ?? ((perHari?.toDouble() ?? 0) / 24),
       totalDenda: (json['total_denda'] as num).toDouble(),
     );
   }
@@ -39,11 +42,11 @@ class DendaModel {
       'id_denda': idDenda,
       'id_order_details': idOrderDetails,
       'tanggal_kembali_seharusnya':
-          tanggalKembaliSeharusnya.toIso8601String().split('T').first,
+          tanggalKembaliSeharusnya.toIso8601String(),
       'tanggal_kembali_aktual':
-          tanggalKembaliAktual?.toIso8601String().split('T').first,
-      'keterlambatan_hari': keterlambatanHari,
-      'denda_per_hari': dendaPerHari,
+          tanggalKembaliAktual?.toIso8601String(),
+      'keterlambatan_jam': keterlambatanJam,
+      'denda_per_jam': dendaPerJam,
       'total_denda': totalDenda,
     };
   }

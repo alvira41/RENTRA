@@ -9,6 +9,7 @@ class AppRoutes {
   static const String adminDashboard = '/admin/dashboard';
   static const String adminAddCar = '/admin/tambah-mobil';
   static const String adminEditCar = '/admin/edit-mobil';
+  static const String adminJenisMobil = '/admin/jenis-mobil';
   static const String adminKatalog = '/admin/katalog';
   static const String adminOrder = '/admin/order';
   static const String adminPaymentProof = '/admin/bukti-pembayaran';
@@ -19,6 +20,7 @@ class AppRoutes {
   static const String adminAddMitra = '/admin/tambah-mitra';
   static const String adminMitraDetail = '/admin/detail-mitra';
   static const String adminActivity = '/admin/aktivitas';
+  static const String adminPendapatan = '/admin/pendapatan';
   static const String adminProfile = '/admin/profile';
   static const String adminEditPassword = '/admin/edit-password';
 

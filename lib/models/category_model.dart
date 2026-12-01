@@ -1,4 +1,3 @@
-
 class CategoryModel {
   final int idCategory;
   final String nama;

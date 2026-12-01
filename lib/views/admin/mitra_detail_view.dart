@@ -103,7 +103,7 @@ class _MitraDetailViewState extends State<MitraDetailView> {
           nama: row['nama_mobil_mitra']?.toString() ?? '-',
           kategori: kategori,
           merk: isi(const ['merk', 'merk_mobil', 'brand']),
-          nopol: isi(const ['nopol', 'no_polisi', 'plat_nomor']),
+          nopol: isi(const ['no_polisi_mitra', 'nopol', 'no_polisi', 'plat_nomor']),
           spesifikasi: isi(const ['spesifikasi']),
           kapasitas: isi(const ['kapasitas', 'kapasitas_penumpang']),
           bbm: isi(const ['bbm', 'jenis_bbm']),

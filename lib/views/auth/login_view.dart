@@ -3,7 +3,7 @@ import '../../controllers/auth_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/app_controllers.dart';
 import '../../core/routes/app_routes.dart';
-import 'register_view.dart';
+import 'syarat_ketentuan_view.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -72,7 +72,7 @@ class _LoginViewState extends State<LoginView> {
 
   void _onCreateAccount() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RegisterView()),
+      MaterialPageRoute(builder: (_) => const SyaratKetentuanView()),
     );
   }
 

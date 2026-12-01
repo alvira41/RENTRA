@@ -73,15 +73,14 @@ class OrderController extends BaseController {
   Future<bool> startOrder(int idOrder, {String? refreshStatus}) =>
       _act(idOrder, () => _service.startOrder(idOrder), refreshStatus);
 
-  /// Mobil dikembalikan: denda dihitung otomatis dari tanggal kembali aktual.
+  /// Mobil dikembalikan: denda dihitung per jam dari tanggal kembali aktual.
   Future<bool> completeOrder(int idOrder,
-          {DateTime? tanggalKembaliAktual, num? dendaPerHari, String? refreshStatus}) =>
+          {DateTime? tanggalKembaliAktual, num? dendaPerJam, String? refreshStatus}) =>
       _act(
           idOrder,
           () => _service.completeOrder(idOrder,
-              tanggalKembaliAktual:
-                  tanggalKembaliAktual == null ? null : Formatter.isoDate(tanggalKembaliAktual),
-              dendaPerHari: dendaPerHari),
+              tanggalKembaliAktual: tanggalKembaliAktual,
+              dendaPerJam: dendaPerJam),
           refreshStatus);
 
   Future<bool> _act(int idOrder, Future<void> Function() action, String? refreshStatus) =>
@@ -103,5 +102,5 @@ class OrderController extends BaseController {
     return _storage.signedUrl(StorageService.bucketBukti, path);
   }
 
-  String _d(dynamic v) => v is DateTime ? Formatter.isoDate(v) : v.toString();
+  String _d(dynamic v) => v is DateTime ? Formatter.isoDateTime(v) : v.toString();
 }

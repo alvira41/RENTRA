@@ -4,9 +4,10 @@ import '../../core/constants/app_colors.dart';
 import '../../core/routes/app_routes.dart';
 
 class _AddResult {
-  const _AddResult({this.addCar = false, this.dendaAmount});
+  const _AddResult({this.addCar = false, this.manageJenis = false, this.dendaAmount});
 
   final bool addCar;
+  final bool manageJenis;
   final String? dendaAmount;
 }
 
@@ -24,11 +25,16 @@ Future<void> showAddOptionsDialog(BuildContext context) async {
     return;
   }
 
+  if (result.manageJenis) {
+    Navigator.of(context).pushNamed(AppRoutes.adminJenisMobil);
+    return;
+  }
+
   if (result.dendaAmount != null) {
     final denda = int.tryParse(result.dendaAmount!);
     Navigator.of(context).pushNamed(
       AppRoutes.adminReturn,
-      arguments: denda == null ? null : {'dendaPerHari': denda},
+      arguments: denda == null ? null : {'dendaPerJam': denda},
     );
   }
 }
@@ -75,6 +81,13 @@ class _AddOptionsDialogState extends State<_AddOptionsDialog> {
         ),
         const SizedBox(height: 12),
         _LightButton(
+          label: 'Kelola Jenis Mobil',
+          onTap: () => Navigator.of(context).pop(
+            const _AddResult(manageJenis: true),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _LightButton(
           label: 'Atur Denda',
           onTap: () => setState(() => _showDenda = true),
         ),
@@ -93,7 +106,7 @@ class _AddOptionsDialogState extends State<_AddOptionsDialog> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(
-          'Masukan Nominal Denda',
+          'Masukan Nominal Denda / Jam',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -140,7 +153,7 @@ class _AddOptionsDialogState extends State<_AddOptionsDialog> {
         const Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            '*Denda dihitung keterlambatan 1 hari',
+            '*Denda dihitung keterlambatan per jam',
             style: TextStyle(color: AppColors.textPrimary, fontSize: 8),
           ),
         ),

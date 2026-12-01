@@ -1,4 +1,3 @@
-
 class SupplyModel {
   final int idSupply;
   final int idOrder;

@@ -23,6 +23,7 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
   final _formKey = GlobalKey<FormState>();
   late final KatalogController _katalog;
   late final TextEditingController _nama;
+  late final TextEditingController _nopol;
   late final TextEditingController _stok;
 
   String? _idKategori;
@@ -36,6 +37,8 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
     _katalog = AppControllers.of(context).katalog;
     final m = widget.mobil;
     _nama = TextEditingController(text: m?['nama_mobil_mitra']?.toString() ?? '');
+    _nopol =
+        TextEditingController(text: m?['no_polisi_mitra']?.toString() ?? '');
     final stok = m?['total_stock_mitra'];
     _stok = TextEditingController(text: stok == null ? '1' : stok.toString());
     _idKategori = (m?['id_category_mitra'] as num?)?.toInt().toString();
@@ -44,7 +47,7 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
 
   @override
   void dispose() {
-    for (final c in [_nama, _stok]) {
+    for (final c in [_nama, _nopol, _stok]) {
       c.dispose();
     }
     super.dispose();
@@ -94,6 +97,11 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
       _pesan('Stok tidak boleh negatif');
       return;
     }
+    final nopol = _nopol.text.trim();
+    if (nopol.isEmpty) {
+      _pesan('Nomor polisi wajib diisi');
+      return;
+    }
 
     setState(() => _loading = true);
     final bool ok;
@@ -101,6 +109,7 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
       ok = await _katalog.updateKatalogMitra(
         (widget.mobil!['id_mobil_mitra'] as num).toInt(),
         namaMobilMitra: _nama.text.trim(),
+        noPolisiMitra: nopol,
         totalStockMitra: stok,
         idCategoryMitra: kategori,
         fotoBaru: _foto,
@@ -108,6 +117,7 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
     } else {
       ok = await _katalog.addKatalogMitra(
         namaMobilMitra: _nama.text.trim(),
+        noPolisiMitra: nopol,
         totalStockMitra: stok,
         idCategoryMitra: kategori,
         foto: _foto,
@@ -294,6 +304,8 @@ class _MitraCarFormViewState extends State<MitraCarFormView> {
                       ),
                       _label('Informasi Mobil'),
                       _field('Nama Mobil', _nama, wajib: true),
+                      const SizedBox(height: 10),
+                      _field('Nomor Polisi', _nopol, wajib: true),
                       const SizedBox(height: 10),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
