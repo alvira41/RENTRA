@@ -25,6 +25,7 @@ class _CarFormViewState extends State<CarFormView> {
   late final TextEditingController _namaController;
   late final TextEditingController _stokController;
   late final TextEditingController _priceController;
+  late final TextEditingController _dendaController;
   late final TextEditingController _nopolController;
 
   String? _idKategori;
@@ -39,6 +40,7 @@ class _CarFormViewState extends State<CarFormView> {
     _namaController = TextEditingController();
     _stokController = TextEditingController(text: '1');
     _priceController = TextEditingController();
+    _dendaController = TextEditingController();
     _nopolController = TextEditingController();
     WidgetsBinding.instance.addPostFrameCallback((_) => _muat());
   }
@@ -68,6 +70,10 @@ class _CarFormViewState extends State<CarFormView> {
       if (mobil == null || !mounted) return;
       _namaController.text = mobil['nama_mobil']?.toString() ?? '';
       _priceController.text = (mobil['price'] as num?)?.toString() ?? '';
+      final denda = mobil['denda_per_jam'] as num?;
+      _dendaController.text = denda == null || denda <= 0
+          ? ''
+          : denda.toString();
       _stokController.text = (mobil['total_stock'] as num?)?.toString() ?? '1';
       _nopolController.text = mobil['no_polisi']?.toString() ?? '';
       _idKategori = _categoryIdOf(mobil['id_category']);
@@ -95,6 +101,7 @@ class _CarFormViewState extends State<CarFormView> {
     _namaController.dispose();
     _stokController.dispose();
     _priceController.dispose();
+    _dendaController.dispose();
     _nopolController.dispose();
     super.dispose();
   }
@@ -114,6 +121,8 @@ class _CarFormViewState extends State<CarFormView> {
     final kategori = int.tryParse(_idKategori ?? '');
     final jenis = int.tryParse(_idJenis ?? '');
     final nopol = _nopolController.text.trim();
+    final dendaInput = _dendaController.text.trim();
+    final denda = dendaInput.isEmpty ? null : num.tryParse(dendaInput);
 
     if (nama.isEmpty ||
         harga == null ||
@@ -121,6 +130,10 @@ class _CarFormViewState extends State<CarFormView> {
         stok == null ||
         stok < 0) {
       _showMessage('Lengkapi data mobil terlebih dahulu');
+      return;
+    }
+    if (dendaInput.isNotEmpty && (denda == null || denda < 0)) {
+      _showMessage('Denda per jam tidak valid');
       return;
     }
     if (kategori == null) {
@@ -147,6 +160,7 @@ class _CarFormViewState extends State<CarFormView> {
         noPolisi: nopol,
         price: harga,
         totalStock: stok,
+        dendaPerJam: denda ?? (harga / 24),
         fotoBaru: _foto,
       );
     } else {
@@ -157,6 +171,7 @@ class _CarFormViewState extends State<CarFormView> {
         noPolisi: nopol,
         price: harga,
         totalStock: stok,
+        dendaPerJam: denda ?? (harga / 24),
         foto: _foto,
       );
     }
@@ -333,8 +348,7 @@ class _CarFormViewState extends State<CarFormView> {
                                   _categoryIdOf(j['id_jenis'])!:
                                       j['nama_jenis']?.toString() ?? '-',
                               },
-                              onChanged: (v) =>
-                                  setState(() => _idJenis = v),
+                              onChanged: (v) => setState(() => _idJenis = v),
                               onRefresh: () => _muat(dariTombol: true),
                               emptyText: 'Belum ada jenis mobil',
                               hintText: 'Pilih jenis mobil',
@@ -354,8 +368,7 @@ class _CarFormViewState extends State<CarFormView> {
                                   _categoryIdOf(k['id_category'])!:
                                       k['nama']?.toString() ?? '-',
                               },
-                              onChanged: (v) =>
-                                  setState(() => _idKategori = v),
+                              onChanged: (v) => setState(() => _idKategori = v),
                               onRefresh: () => _muat(dariTombol: true),
                             ),
                           ),
@@ -392,6 +405,18 @@ class _CarFormViewState extends State<CarFormView> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 12),
+                          _LabeledField(
+                            label: 'Denda / Jam (kosong = harga sewa / 24)',
+                            child: _FormInput(
+                              controller: _dendaController,
+                              keyboardType: TextInputType.number,
+                              formatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              prefixText: 'Rp ',
+                            ),
                           ),
                         ],
                       ),

@@ -43,11 +43,12 @@ class _JenisMobilViewState extends State<JenisMobilView> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
   }
 
-  int _jumlahMobil(int idJenis) => _katalog.katalog.where((row) {
+  List<Map<String, dynamic>> _mobilJenis(int idJenis) =>
+      _katalog.katalog.where((row) {
         final value = row['id_jenis'];
         final id = value is num ? value.toInt() : int.tryParse('$value');
         return id == idJenis;
-      }).length;
+      }).toList();
 
   String _namaKategori(Map<String, dynamic> row) {
     final data = row['category'];
@@ -114,10 +115,7 @@ class _JenisMobilViewState extends State<JenisMobilView> {
                   if (kategoriRows.isEmpty)
                     const Text(
                       'Tabel category kosong',
-                      style: TextStyle(
-                        color: Color(0xFFEF4444),
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: Color(0xFFEF4444), fontSize: 11),
                     )
                   else
                     DropdownButtonFormField<int>(
@@ -164,8 +162,9 @@ class _JenisMobilViewState extends State<JenisMobilView> {
                   onPressed: () {
                     final nama = controller.text.trim();
                     if (nama.isEmpty || selected == null) return;
-                    Navigator.of(dialogContext)
-                        .pop((nama: nama, idCategory: selected!));
+                    Navigator.of(
+                      dialogContext,
+                    ).pop((nama: nama, idCategory: selected!));
                   },
                   child: const Text(
                     'Simpan',
@@ -188,9 +187,11 @@ class _JenisMobilViewState extends State<JenisMobilView> {
       idCategory: hasil.idCategory,
     );
     if (!mounted) return;
-    _pesan(ok
-        ? 'Jenis mobil ditambahkan'
-        : _katalog.errorMessage ?? 'Gagal menambah jenis mobil');
+    _pesan(
+      ok
+          ? 'Jenis mobil ditambahkan'
+          : _katalog.errorMessage ?? 'Gagal menambah jenis mobil',
+    );
   }
 
   Future<void> _edit(Map<String, dynamic> row) async {
@@ -206,9 +207,11 @@ class _JenisMobilViewState extends State<JenisMobilView> {
       idCategory: hasil.idCategory,
     );
     if (!mounted) return;
-    _pesan(ok
-        ? 'Jenis mobil diperbarui'
-        : _katalog.errorMessage ?? 'Gagal memperbarui jenis mobil');
+    _pesan(
+      ok
+          ? 'Jenis mobil diperbarui'
+          : _katalog.errorMessage ?? 'Gagal memperbarui jenis mobil',
+    );
   }
 
   Future<void> _hapus(Map<String, dynamic> row) async {
@@ -256,9 +259,11 @@ class _JenisMobilViewState extends State<JenisMobilView> {
     if (konfirmasi != true || !mounted) return;
     final ok = await _katalog.deleteJenisMobil(id);
     if (!mounted) return;
-    _pesan(ok
-        ? 'Jenis mobil dihapus'
-        : _katalog.errorMessage ?? 'Gagal menghapus jenis mobil');
+    _pesan(
+      ok
+          ? 'Jenis mobil dihapus'
+          : _katalog.errorMessage ?? 'Gagal menghapus jenis mobil',
+    );
   }
 
   @override
@@ -366,7 +371,7 @@ class _JenisMobilViewState extends State<JenisMobilView> {
                             return JenisMobilCard(
                               nama: row['nama_jenis']?.toString() ?? '-',
                               kategori: _namaKategori(row),
-                              jumlah: _jumlahMobil(id),
+                              mobil: _mobilJenis(id),
                               actions: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [

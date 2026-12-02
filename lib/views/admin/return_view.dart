@@ -127,10 +127,14 @@ class _ReturnViewState extends State<ReturnView> {
       final ok = await _order.loadOrderDetail(_idOrder!);
       final row = _order.selectedOrder;
       if (!mounted) return;
-      if (!ok || row == null || (row['id_order'] as num?)?.toInt() != _idOrder) {
+      if (!ok ||
+          row == null ||
+          (row['id_order'] as num?)?.toInt() != _idOrder) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_order.errorMessage ?? 'Detail pesanan tidak ditemukan'),
+            content: Text(
+              _order.errorMessage ?? 'Detail pesanan tidak ditemukan',
+            ),
           ),
         );
         return;
@@ -166,8 +170,12 @@ class _ReturnViewState extends State<ReturnView> {
 
     return details.map((detail) {
       final katalog = Formatter.map(detail['katalog']);
-      final mulai = DateTime.tryParse(detail['tanggal_pinjam']?.toString() ?? '');
-      final kembali = DateTime.tryParse(detail['tanggal_kembali']?.toString() ?? '');
+      final mulai = DateTime.tryParse(
+        detail['tanggal_pinjam']?.toString() ?? '',
+      );
+      final kembali = DateTime.tryParse(
+        detail['tanggal_kembali']?.toString() ?? '',
+      );
       final dendaRows = Formatter.rows(detail['denda']);
       final denda = dendaRows.fold<num>(
         0,
@@ -176,7 +184,11 @@ class _ReturnViewState extends State<ReturnView> {
       final tarifTersimpan = dendaRows.isEmpty
           ? null
           : ((dendaRows.first['denda_per_jam'] as num?) ??
-              (((dendaRows.first['denda_per_hari'] as num?) ?? 0) / 24));
+                (((dendaRows.first['denda_per_hari'] as num?) ?? 0) / 24));
+      final tarifKatalog = katalog?['denda_per_jam'] as num?;
+      final tarifDefault = tarifKatalog != null && tarifKatalog > 0
+          ? tarifKatalog
+          : ((katalog?['price'] as num?) ?? 0) / 24;
       return _ReturnItem(
         idOrder: (row['id_order'] as num?)?.toInt() ?? 0,
         idOrderDetail: (detail['id_order_details'] as num?)?.toInt() ?? 0,
@@ -191,7 +203,7 @@ class _ReturnViewState extends State<ReturnView> {
         status: status,
         denda: denda,
         kembali: kembali,
-        tarifDenda: tarifTersimpan ?? ((katalog?['price'] as num?) ?? 0) / 24,
+        tarifDenda: tarifTersimpan ?? tarifDefault,
         selesai: status == 'completed',
       );
     }).toList();
@@ -232,7 +244,9 @@ class _ReturnViewState extends State<ReturnView> {
   }
 
   Future<void> _onReturn() async {
-    final terpilih = _items.where((e) => _selected.contains(e.idOrderDetail)).toList();
+    final terpilih = _items
+        .where((e) => _selected.contains(e.idOrderDetail))
+        .toList();
     if (terpilih.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pilih mobil yang dikembalikan')),
@@ -365,7 +379,9 @@ class _ReturnViewState extends State<ReturnView> {
                             decoration: BoxDecoration(
                               color: const Color(0x26FFFFFF),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0x40FFFFFF)),
+                              border: Border.all(
+                                color: const Color(0x40FFFFFF),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,19 +419,24 @@ class _ReturnViewState extends State<ReturnView> {
                                 color: AppColors.textSecondary,
                                 fontSize: 9,
                               ),
-                              contentPadding:
-                                  EdgeInsets.symmetric(horizontal: 10),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(10)),
-                                borderSide:
-                                    BorderSide(color: Color(0x40FFFFFF)),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(10),
+                                ),
+                                borderSide: BorderSide(
+                                  color: Color(0x40FFFFFF),
+                                ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(10)),
-                                borderSide:
-                                    BorderSide(color: Color(0xFF60A5FA)),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(10),
+                                ),
+                                borderSide: BorderSide(
+                                  color: Color(0xFF60A5FA),
+                                ),
                               ),
                             ),
                           ),
@@ -455,7 +476,9 @@ class _ReturnViewState extends State<ReturnView> {
                                 final item = _items[index];
                                 return _ReturnCard(
                                   item: item,
-                                  checked: _selected.contains(item.idOrderDetail),
+                                  checked: _selected.contains(
+                                    item.idOrderDetail,
+                                  ),
                                   tanggal: _tanggal,
                                   tarifOverride: tarifOverride,
                                   onToggle: () => _toggle(item),
@@ -529,8 +552,8 @@ class _ReturnCard extends StatelessWidget {
             color: checked
                 ? const Color(0xFF60A5FA)
                 : item.selesai
-                    ? const Color(0x404ADE80)
-                    : const Color(0x40FFFFFF),
+                ? const Color(0x404ADE80)
+                : const Color(0x40FFFFFF),
           ),
         ),
         child: Row(
@@ -613,6 +636,10 @@ class _ReturnCard extends StatelessWidget {
                   _DetailLine(label: 'No telepon', value: item.phone),
                   _DetailLine(label: 'Tanggal sewa', value: item.startDate),
                   _DetailLine(label: 'Tanggal kembali', value: item.endDate),
+                  _DetailLine(
+                    label: 'Denda / jam',
+                    value: Formatter.rupiah(tarifOverride ?? item.tarifDenda),
+                  ),
                   const Text(
                     'Harga tidak termasuk BBM',
                     style: TextStyle(
@@ -639,8 +666,8 @@ class _ReturnCard extends StatelessWidget {
               item.selesai
                   ? Icons.check_circle_rounded
                   : checked
-                      ? Icons.check_box_rounded
-                      : Icons.check_box_outline_blank_rounded,
+                  ? Icons.check_box_rounded
+                  : Icons.check_box_outline_blank_rounded,
               size: 18,
               color: item.selesai
                   ? const Color(0xFF4ADE80)

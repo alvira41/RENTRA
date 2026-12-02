@@ -45,7 +45,7 @@ class OrderService {
   }
 
   static const String _orderSelect =
-      '*, order_details(*, katalog(nama_mobil, image, price, no_polisi), denda(*))';
+      '*, order_details(*, katalog(nama_mobil, image, price, no_polisi, denda_per_jam), denda(*))';
 
   Future<List<Row>> _lampirkanUser(List<Row> rows) async {
     final ids = rows
@@ -54,10 +54,12 @@ class OrderService {
         .toSet()
         .toList();
     if (ids.isEmpty) return rows;
-    final users = _rows(await _db
-        .from(Db.tUser)
-        .select('${Db.pkUser}, nama_user, no_telepon_user')
-        .inFilter(Db.pkUser, ids));
+    final users = _rows(
+      await _db
+          .from(Db.tUser)
+          .select('${Db.pkUser}, nama_user, no_telepon_user')
+          .inFilter(Db.pkUser, ids),
+    );
     final byId = {for (final u in users) u[Db.pkUser]?.toString(): u};
     for (final row in rows) {
       row['user'] = byId[row['id_user']?.toString()];
@@ -73,10 +75,12 @@ class OrderService {
     if (items.isEmpty) throw AppException('Pilih minimal satu mobil');
 
     final ids = items.map((e) => _int(e['id_mobil'])).toSet().toList();
-    final cars = _rows(await _db
-        .from('katalog')
-        .select('id_mobil, nama_mobil, price, total_stock')
-        .inFilter('id_mobil', ids));
+    final cars = _rows(
+      await _db
+          .from('katalog')
+          .select('id_mobil, nama_mobil, price')
+          .inFilter('id_mobil', ids),
+    );
     final byId = {for (final c in cars) _int(c['id_mobil']): c};
 
     num total = 0;
@@ -84,10 +88,10 @@ class OrderService {
     for (final it in items) {
       final car = byId[_int(it['id_mobil'])];
       if (car == null) throw AppException('Mobil tidak ditemukan');
-      if (_int(car['total_stock']) < 1) throw AppException('Stok ${car['nama_mobil']} habis');
       final pinjam = DateTime.parse(it['tanggal_pinjam'].toString());
       final kembali = DateTime.parse(it['tanggal_kembali'].toString());
-      if (kembali.isBefore(pinjam)) throw AppException('Tanggal kembali tidak valid');
+      if (kembali.isBefore(pinjam))
+        throw AppException('Tanggal kembali tidak valid');
       final sub = (car['price'] as num) * Formatter.jumlahHari(pinjam, kembali);
       total += sub;
       details.add({
@@ -100,13 +104,17 @@ class OrderService {
 
     final code =
         'TRX-${DateTime.now().millisecondsSinceEpoch.toRadixString(36).toUpperCase()}';
-    final order = await _db.from('orders').insert({
-      'id_user': idUser,
-      'transaction_code': code,
-      'status': 'pending',
-      'total_price': total,
-      'bukti_payment': buktiPaymentPath,
-    }).select('id_order').single();
+    final order = await _db
+        .from('orders')
+        .insert({
+          'id_user': idUser,
+          'transaction_code': code,
+          'status': 'pending',
+          'total_price': total,
+          'bukti_payment': buktiPaymentPath,
+        })
+        .select('id_order')
+        .single();
     final idOrder = _int(order['id_order']);
 
     try {
@@ -114,7 +122,10 @@ class OrderService {
           .from('order_details')
           .insert(details.map((d) => {...d, 'id_order': idOrder}).toList());
     } catch (_) {
-      await _db.from('orders').delete().eq('id_order', idOrder); // batalkan order setengah jadi
+      await _db
+          .from('orders')
+          .delete()
+          .eq('id_order', idOrder); // batalkan order setengah jadi
       rethrow;
     }
     return idOrder;
@@ -129,7 +140,8 @@ class OrderService {
         .eq('id_user', idUser)
         .eq('status', 'pending')
         .select('id_order');
-    if ((res as List).isEmpty) throw AppException('Order tidak ditemukan atau sudah diproses');
+    if ((res as List).isEmpty)
+      throw AppException('Order tidak ditemukan atau sudah diproses');
   }
 
   Future<void> cancelOrder(int idOrder) async {
@@ -141,16 +153,21 @@ class OrderService {
         .eq('id_user', idUser)
         .eq('status', 'pending')
         .select('id_order');
-    if ((res as List).isEmpty) throw AppException('Order tidak bisa dibatalkan');
+    if ((res as List).isEmpty)
+      throw AppException('Order tidak bisa dibatalkan');
   }
 
   Future<List<Row>> getMyOrders() async {
     final idUser = await _idUser();
-    return _lampirkanUser(_rows(await _db
-        .from('orders')
-        .select(_orderSelect)
-        .eq('id_user', idUser)
-        .order('id_order', ascending: false)));
+    return _lampirkanUser(
+      _rows(
+        await _db
+            .from('orders')
+            .select(_orderSelect)
+            .eq('id_user', idUser)
+            .order('id_order', ascending: false),
+      ),
+    );
   }
 
   // ---------- ADMIN ----------
@@ -171,7 +188,11 @@ class OrderService {
   }
 
   Future<Row> _orderRow(int idOrder) async {
-    final o = await _db.from('orders').select().eq('id_order', idOrder).maybeSingle();
+    final o = await _db
+        .from('orders')
+        .select()
+        .eq('id_order', idOrder)
+        .maybeSingle();
     if (o == null) throw AppException('Order tidak ditemukan');
     return o;
   }
@@ -185,21 +206,28 @@ class OrderService {
           .eq('id_mobil', e.key)
           .single();
       final next = _int(car['total_stock']) + e.value;
-      if (next < 0) throw AppException('Stok ${car['nama_mobil']} tidak mencukupi');
-      await _db.from('katalog').update({'total_stock': next}).eq('id_mobil', e.key);
+      if (next < 0)
+        throw AppException('Stok ${car['nama_mobil']} tidak mencukupi');
+      await _db
+          .from('katalog')
+          .update({'total_stock': next})
+          .eq('id_mobil', e.key);
     }
   }
 
-  Future<List<Row>> _details(int idOrder) async => _rows(await _db
-      .from('order_details')
-      .select('*, katalog(price)')
-      .eq('id_order', idOrder));
+  Future<List<Row>> _details(int idOrder) async => _rows(
+    await _db
+        .from('order_details')
+        .select('*, katalog(price, denda_per_jam)')
+        .eq('id_order', idOrder),
+  );
 
   /// Pending -> confirmed. Stok berkurang. Wajib ada bukti pembayaran.
   Future<void> confirmOrder(int idOrder) async {
     final adminId = await _idAdmin();
     final order = await _orderRow(idOrder);
-    if (order['status'] != 'pending') throw AppException('Order sudah diproses');
+    if (order['status'] != 'pending')
+      throw AppException('Order sudah diproses');
     final bukti = order['bukti_payment'];
     if (bukti == null || bukti.toString().isEmpty) {
       throw AppException('Bukti pembayaran belum diunggah');
@@ -211,7 +239,8 @@ class OrderService {
     await _adjustStock(need);
     await _db
         .from('orders')
-        .update({'status': 'confirmed', 'id_admin': adminId}).eq('id_order', idOrder);
+        .update({'status': 'confirmed', 'id_admin': adminId})
+        .eq('id_order', idOrder);
   }
 
   Future<void> rejectOrder(int idOrder) async {
@@ -222,7 +251,8 @@ class OrderService {
         .eq('id_order', idOrder)
         .eq('status', 'pending')
         .select('id_order');
-    if ((res as List).isEmpty) throw AppException('Order tidak ditemukan atau sudah diproses');
+    if ((res as List).isEmpty)
+      throw AppException('Order tidak ditemukan atau sudah diproses');
   }
 
   /// Confirmed -> ongoing (mobil sudah diambil).
@@ -237,10 +267,14 @@ class OrderService {
   }
 
   /// Mobil kembali: buat denda per item, stok bertambah, status completed.
-  /// [tanggalKembaliAktual] default sekarang. [dendaPerJam] null = harga sewa/24 jam.
+  /// [tanggalKembaliAktual] default sekarang. [dendaPerJam] null = tarif denda
+  /// yang diatur admin di katalog, atau harga sewa/24 jam jika belum diatur.
   /// Keterlambatan dihitung per jam dan dibulatkan ke atas (tiap jam berjalan).
-  Future<void> completeOrder(int idOrder,
-      {DateTime? tanggalKembaliAktual, num? dendaPerJam}) async {
+  Future<void> completeOrder(
+    int idOrder, {
+    DateTime? tanggalKembaliAktual,
+    num? dendaPerJam,
+  }) async {
     final order = await _orderRow(idOrder);
     if (order['status'] != 'confirmed' && order['status'] != 'ongoing') {
       throw AppException('Order belum dikonfirmasi atau sudah selesai');
@@ -251,7 +285,14 @@ class OrderService {
     for (final d in await _details(idOrder)) {
       final seharusnya = DateTime.parse(d['tanggal_kembali'].toString());
       final jam = Formatter.jamTerlambat(seharusnya, aktual);
-      final perJam = dendaPerJam ?? ((d['katalog']['price'] as num) / 24);
+      final katalog = (d['katalog'] as Map?)?.cast<String, dynamic>();
+      final harga = (katalog?['price'] as num?) ?? 0;
+      final tarifKatalog = katalog?['denda_per_jam'] as num?;
+      final perJam =
+          dendaPerJam ??
+          (tarifKatalog != null && tarifKatalog > 0
+              ? tarifKatalog
+              : harga / 24);
       final total = jam * perJam;
       if (jam > 0 && total > 0) {
         dendaRows.add({
@@ -269,7 +310,10 @@ class OrderService {
     }
     if (dendaRows.isNotEmpty) await _db.from('denda').insert(dendaRows);
     await _adjustStock(back);
-    await _db.from('orders').update({'status': 'completed'}).eq('id_order', idOrder);
+    await _db
+        .from('orders')
+        .update({'status': 'completed'})
+        .eq('id_order', idOrder);
     await _db
         .from('supply')
         .update({'status': 'returned'})
@@ -278,16 +322,23 @@ class OrderService {
   }
 
   /// Semua denda (admin) atau milik user (jika RLS membatasi).
-  Future<List<Row>> getDenda() async => _rows(await _db
-      .from('denda')
-      .select('*, order_details(id_order, tanggal_pinjam, katalog(nama_mobil))')
-      .order('id_denda', ascending: false));
+  Future<List<Row>> getDenda() async => _rows(
+    await _db
+        .from('denda')
+        .select(
+          '*, order_details(id_order, tanggal_pinjam, katalog(nama_mobil))',
+        )
+        .order('id_denda', ascending: false),
+  );
 
   /// Angka dashboard admin.
   Future<Row> getAdminStats() async {
-    final orders = _rows(await _db.from('orders').select('status, total_price'));
+    final orders = _rows(
+      await _db.from('orders').select('status, total_price'),
+    );
     int n(String s) => orders.where((o) => o['status'] == s).length;
-    num sum(Iterable<Row> r, String k) => r.fold<num>(0, (a, e) => a + ((e[k] as num?) ?? 0));
+    num sum(Iterable<Row> r, String k) =>
+        r.fold<num>(0, (a, e) => a + ((e[k] as num?) ?? 0));
     final denda = _rows(await _db.from('denda').select('total_denda'));
     final users = _rows(await _db.from(Db.tUser).select(Db.pkUser));
     final mitra = _rows(await _db.from(Db.tMitra).select(Db.pkMitra));
@@ -304,8 +355,11 @@ class OrderService {
       'total_mobil': mobil.length,
       'supply_pending': supply.where((s) => s['status'] == 'pending').length,
       'total_pendapatan': sum(
-          orders.where((o) => ['confirmed', 'ongoing', 'completed'].contains(o['status'])),
-          'total_price'),
+        orders.where(
+          (o) => ['confirmed', 'ongoing', 'completed'].contains(o['status']),
+        ),
+        'total_price',
+      ),
       'total_denda': sum(denda, 'total_denda'),
     };
   }

@@ -18,7 +18,9 @@ String _isi(Map<String, dynamic>? row, List<String> keys) {
 Map<String, dynamic>? _peta(dynamic value) =>
     value is Map ? value.cast<String, dynamic>() : null;
 
-int _angka(dynamic value) => (value is num ? value : num.tryParse(value?.toString() ?? ''))?.toInt() ?? 0;
+int _angka(dynamic value) =>
+    (value is num ? value : num.tryParse(value?.toString() ?? ''))?.toInt() ??
+    0;
 
 class MitraMobilData {
   final int id;
@@ -32,6 +34,7 @@ class MitraMobilData {
   final String bbm;
   final String kategori;
   final int harga;
+  final int dendaPerJam;
   final int stok;
   final String deskripsi;
   final String? foto;
@@ -49,6 +52,7 @@ class MitraMobilData {
     this.id = 0,
     this.idJenis = 0,
     this.jenis = '',
+    this.dendaPerJam = 0,
     this.stok = 0,
     this.kategori = '',
     this.deskripsi = '',
@@ -70,11 +74,17 @@ class MitraMobilData {
       merk: _isi(row, const ['merk', 'merk_mobil', 'brand']),
       nopol: _isi(row, const ['nopol', 'no_polisi', 'plat_nomor']),
       spesifikasi: _isi(row, const ['spesifikasi']),
-      kapasitas: _isi(
-          row, const ['kapasitas', 'kapasitas_penumpang', 'jumlah_kursi']),
+      kapasitas: _isi(row, const [
+        'kapasitas',
+        'kapasitas_penumpang',
+        'jumlah_kursi',
+      ]),
       bbm: _isi(row, const ['bbm', 'jenis_bbm', 'bahan_bakar']),
       kategori: transmisi,
-      harga: _angka(row['price']) == 0 ? _angka(row['harga']) : _angka(row['price']),
+      harga: _angka(row['price']) == 0
+          ? _angka(row['harga'])
+          : _angka(row['price']),
+      dendaPerJam: _angka(row['denda_per_jam']),
       stok: stok,
       deskripsi: _isi(row, const ['deskripsi', 'keterangan']),
       foto: _isi(row, const ['image', 'gambar', 'foto']).isEmpty
@@ -94,13 +104,23 @@ class MitraMobilData {
           ? '-'
           : _isi(row, const ['nama_mobil_mitra']),
       merk: _isi(row, const ['merk', 'merk_mobil', 'brand']),
-      nopol: _isi(row, const ['no_polisi_mitra', 'nopol', 'no_polisi', 'plat_nomor']),
+      nopol: _isi(row, const [
+        'no_polisi_mitra',
+        'nopol',
+        'no_polisi',
+        'plat_nomor',
+      ]),
       spesifikasi: _isi(row, const ['spesifikasi']),
-      kapasitas: _isi(
-          row, const ['kapasitas', 'kapasitas_penumpang', 'jumlah_kursi']),
+      kapasitas: _isi(row, const [
+        'kapasitas',
+        'kapasitas_penumpang',
+        'jumlah_kursi',
+      ]),
       bbm: _isi(row, const ['bbm', 'jenis_bbm', 'bahan_bakar']),
       kategori: transmisi,
-      harga: _angka(row['price']) == 0 ? _angka(row['harga']) : _angka(row['price']),
+      harga: _angka(row['price']) == 0
+          ? _angka(row['harga'])
+          : _angka(row['price']),
       stok: stok,
       deskripsi: _isi(row, const ['deskripsi', 'keterangan']),
       foto: _isi(row, const ['image_mitra', 'image', 'gambar', 'foto']).isEmpty
@@ -130,6 +150,7 @@ Color statusColor(String status) {
       return const Color(0xFF4ADE80);
     case 'Ditolak':
     case 'Habis':
+    case 'Disewa':
       return const Color(0xFFEF4444);
     case 'Menunggu':
       return const Color(0xFFFB923C);
@@ -174,15 +195,15 @@ class MitraMobilCard extends StatelessWidget {
   const MitraMobilCard({super.key, required this.data, this.actions});
 
   Widget _line(String label, String value) => Text(
-        '$label : $value',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 9,
-          height: 1.4,
-        ),
-      );
+    '$label : $value',
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(
+      color: AppColors.textPrimary,
+      fontSize: 9,
+      height: 1.4,
+    ),
+  );
 
   /// Baris hanya muncul kalau datanya benar-benar ada.
   Widget _baris(String label, String value) {
@@ -196,11 +217,11 @@ class MitraMobilCard extends StatelessWidget {
     final imageWidth = MediaQuery.of(context).size.width * 0.26;
 
     Widget gambarCadangan() => Image.asset(
-          'assets/images/car1.png',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              Container(color: const Color(0xFF1F2937)),
-        );
+      'assets/images/car1.png',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) =>
+          Container(color: const Color(0xFF1F2937)),
+    );
 
     return Container(
       padding: const EdgeInsets.all(10),
@@ -260,8 +281,12 @@ class MitraMobilCard extends StatelessWidget {
                     _baris('Kapasitas penumpang', data.kapasitas),
                     _baris('Jenis BBM', data.bbm),
                     _baris('Tipe Transmisi', data.kategori),
-                    if (data.status == 'Tersedia' || data.status == 'Habis')
+                    if (data.status == 'Tersedia' ||
+                        data.status == 'Habis' ||
+                        data.status == 'Disewa')
                       _baris('Stok', '${data.stok}'),
+                    if (data.dendaPerJam > 0)
+                      _baris('Denda / jam', rupiah(data.dendaPerJam)),
                     if (data.harga > 0) ...[
                       const SizedBox(height: 4),
                       const Text(
@@ -287,10 +312,7 @@ class MitraMobilCard extends StatelessWidget {
               ),
             ],
           ),
-          if (actions != null) ...[
-            const SizedBox(height: 8),
-            actions!,
-          ],
+          if (actions != null) ...[const SizedBox(height: 8), actions!],
         ],
       ),
     );

@@ -5,7 +5,7 @@ import '../../core/constants/app_colors.dart';
 class JenisMobilCard extends StatelessWidget {
   final String nama;
   final String kategori;
-  final int jumlah;
+  final List<Map<String, dynamic>> mobil;
   final VoidCallback? onTap;
   final Widget? actions;
 
@@ -13,10 +13,16 @@ class JenisMobilCard extends StatelessWidget {
     super.key,
     required this.nama,
     required this.kategori,
-    required this.jumlah,
+    required this.mobil,
     this.onTap,
     this.actions,
   });
+
+  int get _jumlah => mobil.length;
+
+  int get _tersedia => _jumlah;
+
+  int get _disewa => 0;
 
   Widget _baris(String label, String value) {
     final teks = value.trim();
@@ -83,8 +89,10 @@ class JenisMobilCard extends StatelessWidget {
                       _baris('Kategori', kategori),
                       _baris(
                         'Jumlah Mobil',
-                        jumlah == 0 ? 'Belum ada' : '$jumlah unit',
+                        _jumlah == 0 ? 'Belum ada' : '$_jumlah unit',
                       ),
+                      _baris('Tersedia', '$_tersedia unit'),
+                      _baris('Disewa', '$_disewa unit'),
                     ],
                   ),
                 ),
@@ -96,10 +104,7 @@ class JenisMobilCard extends StatelessWidget {
                   ),
               ],
             ),
-            if (actions != null) ...[
-              const SizedBox(height: 8),
-              actions!,
-            ],
+            if (actions != null) ...[const SizedBox(height: 8), actions!],
           ],
         ),
       ),

@@ -15,9 +15,7 @@ class KatalogService {
 
   /// Mengambil seluruh jenis mobil (Toyota, Honda, dst).
   Future<List<Row>> getJenisMobil({int? idCategory}) async {
-    var q = _db
-        .from('jenis_mobil')
-        .select('*, category(nama)');
+    var q = _db.from('jenis_mobil').select('*, category(nama)');
 
     if (idCategory != null) {
       q = q.eq('id_category', idCategory);
@@ -32,10 +30,7 @@ class KatalogService {
   Future<Row> addJenisMobil(String name, {int? idCategory}) async {
     return await _db
         .from('jenis_mobil')
-        .insert({
-          'nama_jenis': name.trim(),
-          'id_category': idCategory,
-        })
+        .insert({'nama_jenis': name.trim(), 'id_category': idCategory})
         .select()
         .single();
   }
@@ -48,19 +43,13 @@ class KatalogService {
   }) async {
     await _db
         .from('jenis_mobil')
-        .update({
-          'nama_jenis': name.trim(),
-          'id_category': idCategory,
-        })
+        .update({'nama_jenis': name.trim(), 'id_category': idCategory})
         .eq('id_jenis', idJenis);
   }
 
   /// Menghapus jenis mobil.
   Future<void> deleteJenisMobil(int idJenis) async {
-    await _db
-        .from('jenis_mobil')
-        .delete()
-        .eq('id_jenis', idJenis);
+    await _db.from('jenis_mobil').delete().eq('id_jenis', idJenis);
   }
 
   // ==========================================
@@ -69,10 +58,7 @@ class KatalogService {
 
   /// Mengambil seluruh kategori: matic dan manual.
   Future<List<Row>> getCategories() async {
-    final res = await _db
-        .from('category')
-        .select()
-        .order('nama');
+    final res = await _db.from('category').select().order('nama');
 
     return _rows(res);
   }
@@ -81,32 +67,22 @@ class KatalogService {
   Future<Row> addCategory(String name) async {
     return await _db
         .from('category')
-        .insert({
-          'nama': name.trim(),
-        })
+        .insert({'nama': name.trim()})
         .select()
         .single();
   }
 
   /// Mengubah nama kategori.
-  Future<void> updateCategory(
-    int idCategory,
-    String name,
-  ) async {
+  Future<void> updateCategory(int idCategory, String name) async {
     await _db
         .from('category')
-        .update({
-          'nama': name.trim(),
-        })
+        .update({'nama': name.trim()})
         .eq('id_category', idCategory);
   }
 
   /// Menghapus kategori.
   Future<void> deleteCategory(int idCategory) async {
-    await _db
-        .from('category')
-        .delete()
-        .eq('id_category', idCategory);
+    await _db.from('category').delete().eq('id_category', idCategory);
   }
 
   // ==========================================
@@ -132,10 +108,7 @@ class KatalogService {
     }
 
     if (search != null && search.trim().isNotEmpty) {
-      q = q.ilike(
-        'nama_mobil',
-        '%${search.trim()}%',
-      );
+      q = q.ilike('nama_mobil', '%${search.trim()}%');
     }
 
     final res = await q.order('id_mobil', ascending: false);
@@ -160,6 +133,7 @@ class KatalogService {
     required int totalStock,
     int? idJenis,
     String? noPolisi,
+    num? dendaPerJam,
     String? image,
   }) async {
     return await _db
@@ -170,6 +144,7 @@ class KatalogService {
           'nama_mobil': namaMobil.trim(),
           'no_polisi': noPolisi?.trim().toUpperCase(),
           'price': price,
+          'denda_per_jam': dendaPerJam ?? (price / 24),
           'total_stock': totalStock,
           'image': image,
         })
@@ -178,22 +153,13 @@ class KatalogService {
   }
 
   /// Memperbarui data katalog mobil.
-  Future<void> updateKatalog(
-    int idMobil,
-    Row data,
-  ) async {
-    await _db
-        .from('katalog')
-        .update(data)
-        .eq('id_mobil', idMobil);
+  Future<void> updateKatalog(int idMobil, Row data) async {
+    await _db.from('katalog').update(data).eq('id_mobil', idMobil);
   }
 
   /// Menghapus mobil dari katalog.
   Future<void> deleteKatalog(int idMobil) async {
-    await _db
-        .from('katalog')
-        .delete()
-        .eq('id_mobil', idMobil);
+    await _db.from('katalog').delete().eq('id_mobil', idMobil);
   }
 
   /// Cek apakah nomor polisi sudah dipakai di katalog admin maupun mitra.
@@ -207,8 +173,10 @@ class KatalogService {
     final nopol = noPolisi.trim();
     if (nopol.isEmpty) return false;
 
-    var qKatalog =
-        _db.from('katalog').select('id_mobil').ilike('no_polisi', nopol);
+    var qKatalog = _db
+        .from('katalog')
+        .select('id_mobil')
+        .ilike('no_polisi', nopol);
     if (excludeIdMobil != null) {
       qKatalog = qKatalog.neq('id_mobil', excludeIdMobil);
     }
@@ -232,12 +200,8 @@ class KatalogService {
   ///
   /// idMitra null = semua mitra (admin).
   /// Mitra hanya melihat data miliknya sesuai RLS.
-  Future<List<Row>> getKatalogMitra({
-    String? idMitra,
-  }) async {
-    var q = _db
-        .from('katalog_mitra')
-        .select('*, category(nama)');
+  Future<List<Row>> getKatalogMitra({String? idMitra}) async {
+    var q = _db.from('katalog_mitra').select('*, category(nama)');
 
     if (idMitra != null) {
       q = q.eq('id_mitra', idMitra);
@@ -272,10 +236,7 @@ class KatalogService {
   }
 
   /// Memperbarui katalog mitra.
-  Future<void> updateKatalogMitra(
-    int idMobilMitra,
-    Row data,
-  ) async {
+  Future<void> updateKatalogMitra(int idMobilMitra, Row data) async {
     await _db
         .from('katalog_mitra')
         .update(data)
@@ -284,9 +245,6 @@ class KatalogService {
 
   /// Menghapus katalog mobil mitra.
   Future<void> deleteKatalogMitra(int idMobilMitra) async {
-    await _db
-        .from('katalog_mitra')
-        .delete()
-        .eq('id_mobil_mitra', idMobilMitra);
+    await _db.from('katalog_mitra').delete().eq('id_mobil_mitra', idMobilMitra);
   }
 }

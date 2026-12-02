@@ -40,11 +40,12 @@ class _DashboardViewState extends State<DashboardView> {
         .toList();
   }
 
-  int _jumlahMobil(int idJenis) => _katalog.katalog.where((row) {
+  List<Map<String, dynamic>> _mobilJenis(int idJenis) =>
+      _katalog.katalog.where((row) {
         final value = row['id_jenis'];
         final id = value is num ? value.toInt() : int.tryParse('$value');
         return id == idJenis;
-      }).length;
+      }).toList();
 
   @override
   void initState() {
@@ -236,7 +237,7 @@ class _DashboardViewState extends State<DashboardView> {
                           return JenisMobilCard(
                             nama: row['nama_jenis']?.toString() ?? '-',
                             kategori: kategori.isEmpty ? '-' : kategori,
-                            jumlah: _jumlahMobil(id),
+                            mobil: _mobilJenis(id),
                             onTap: () => _bukaJenis(row),
                           );
                         },

@@ -3,6 +3,7 @@ class KatalogModel {
   final int idCategory;
   final String namaMobil;
   final double price;
+  final double dendaPerJam;
   final String? image;
   final int totalStock;
   final String? namaCategory;
@@ -12,6 +13,7 @@ class KatalogModel {
     required this.idCategory,
     required this.namaMobil,
     required this.price,
+    this.dendaPerJam = 0,
     this.image,
     required this.totalStock,
     this.namaCategory,
@@ -37,6 +39,7 @@ class KatalogModel {
       idCategory: (json['id_category'] as num).toInt(),
       namaMobil: json['nama_mobil']?.toString() ?? '',
       price: (json['price'] as num).toDouble(),
+      dendaPerJam: (json['denda_per_jam'] as num?)?.toDouble() ?? 0,
       image: json['image']?.toString(),
       totalStock: (json['total_stock'] as num).toInt(),
       namaCategory: categoryName,
@@ -53,6 +56,7 @@ class KatalogModel {
       'id_category': idCategory,
       'nama_mobil': namaMobil,
       'price': price,
+      'denda_per_jam': dendaPerJam,
       'image': image,
       'total_stock': totalStock,
     };
